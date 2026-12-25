@@ -12,7 +12,7 @@ import { PageThumb } from '@/components/page-thumb';
 import { SortableGrid } from '@/components/sortable-grid';
 import { Footer, PrimaryButton, Screen, SectionLabel, ToolHeader, Txt, tap } from '@/components/ui';
 import { C, R, S } from '@/constants/theme';
-import { applyEdits, readPages, uid, type Ann, type EditPage } from '@/lib/edit';
+import { applyEdits, readPages, uid, type Ann, type EditPage, type PageCrop } from '@/lib/edit';
 import { getDoc, saveDoc } from '@/lib/library';
 import { usePdfRenderer } from '@/lib/pdf-renderer';
 import { fromDoc, type PickedFile } from '@/lib/pickers';
@@ -105,6 +105,7 @@ export default function Edit() {
     },
     onRotate: (delta: number) =>
       setPages((ps) => ps.map((p) => (p.key === page.key ? { ...p, rotate: (p.rotate + delta + 360) % 360 } : p))),
+    onCrop: (crop: PageCrop | undefined) => setPages((ps) => ps.map((p) => (p.key === page.key ? { ...p, crop } : p))),
     onDuplicate: () => {
       const copy: EditPage = { ...page, key: uid(), anns: page.anns.map((a) => ({ ...a, id: uid() })) };
       insertAfter(page.key, copy);
@@ -153,7 +154,7 @@ export default function Edit() {
   return (
     <Screen glow={tool.colors[0]} glow2={tool.colors[1]}>
       {view}
-      <ToolHeader title="Edit PDF" subtitle="Edit text, annotate, rotate & reorder" icon={tool.icon} colors={tool.colors} />
+      <ToolHeader title="Edit PDF" subtitle="Edit text, annotate, crop, rotate & reorder" icon={tool.icon} colors={tool.colors} />
       <ScrollView scrollEnabled={!dragging} contentContainerStyle={{ paddingHorizontal: S.lg, paddingBottom: 140 }}>
         <FileSlot
           file={file}
@@ -220,6 +221,7 @@ export default function Edit() {
                   <View style={styles.cellFoot}>
                     <Text style={styles.pageNo}>{i + 1}</Text>
                     {p.src === null && <Text style={styles.tag}>BLANK</Text>}
+                    {p.crop && <Ionicons name="crop" size={13} color={tool.colors[1]} />}
                     {p.anns.length > 0 && (
                       <View style={[styles.badge, { backgroundColor: tool.colors[0] }]}>
                         <Ionicons name="brush" size={9} color="#fff" />

@@ -8,6 +8,7 @@ import Animated, { FadeIn, FadeInDown, LinearTransition } from 'react-native-rea
 
 import { BusyOverlay } from '@/components/busy-overlay';
 import { FileRow, FormatWall } from '@/components/convert-files';
+import { CropModal } from '@/components/crop-modal';
 import { VoicePanel } from '@/components/voice-panel';
 import { Card, Footer, GhostButton, PrimaryButton, Screen, SectionLabel, Segmented, ToggleRow, ToolHeader, Txt, tap } from '@/components/ui';
 import { C, R, S } from '@/constants/theme';
@@ -71,6 +72,7 @@ export default function Convert() {
   const [orientation, setOrientation] = useState<Orientation>('auto');
   const [combine, setCombine] = useState(false);
   const [images, setImages] = useState<Img[]>([]);
+  const [editing, setEditing] = useState<Img | null>(null);
   const [pageSize, setPageSize] = useState<PageSize>('a4');
   const [quality, setQuality] = useState<Quality>('standard');
   const [margins, setMargins] = useState(true);
@@ -227,7 +229,7 @@ export default function Convert() {
           </Animated.View>
         ) : mode === 'images' ? (
           <Animated.View entering={FadeIn} key="images">
-            <SectionLabel right={images.length > 0 && <Txt variant="caption">Tap a photo to rotate</Txt>}>
+            <SectionLabel right={images.length > 0 && <Txt variant="caption">Tap a photo to crop or rotate</Txt>}>
               {`Photos · ${images.length}`}
             </SectionLabel>
             <View style={styles.grid}>
@@ -236,7 +238,7 @@ export default function Convert() {
                   <Pressable
                     onPress={() => {
                       tap();
-                      setImages((cur) => cur.map((x) => (x.key === img.key ? { ...x, rotate: (x.rotate + 90) % 360 } : x)));
+                      setEditing(img);
                     }}
                     style={styles.imgWrap}>
                     <Image source={{ uri: img.uri }} style={[styles.img, { transform: [{ rotate: `${img.rotate}deg` }] }]} contentFit="contain" />
@@ -350,6 +352,16 @@ export default function Convert() {
         />
       </Footer>
       <BusyOverlay visible={task.busy} label={task.label} progress={task.progress} colors={tool.colors} />
+      <CropModal
+        source={editing && { kind: 'image', uri: editing.uri, rotate: editing.rotate }}
+        colors={tool.colors}
+        onCancel={() => setEditing(null)}
+        onDone={(uri) => {
+          const key = editing?.key;
+          setImages((cur) => cur.map((x) => (x.key === key ? { ...x, uri, rotate: 0 } : x)));
+          setEditing(null);
+        }}
+      />
     </Screen>
   );
 }

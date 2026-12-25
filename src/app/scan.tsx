@@ -11,6 +11,7 @@ import Animated, { FadeIn, FadeInDown, LinearTransition, useAnimatedStyle, useSh
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { BusyOverlay } from '@/components/busy-overlay';
+import { CropModal } from '@/components/crop-modal';
 import { Footer, GhostButton, IconBadge, IconButton, PrimaryButton, Screen, SectionLabel, Segmented, ToolHeader, Txt, tap } from '@/components/ui';
 import { C, R, S } from '@/constants/theme';
 import { stampName } from '@/lib/fs';
@@ -277,6 +278,7 @@ function Review({
 }) {
   const [name, setName] = useState(() => stampName('Scan'));
   const [quality, setQuality] = useState<Quality>('color');
+  const [editing, setEditing] = useState<ScanPage | null>(null);
   const task = useTask();
 
   const create = async () => {
@@ -295,7 +297,7 @@ function Review({
     <Screen glow={tool.colors[0]} glow2={tool.colors[1]}>
       <ToolHeader
         title="Review scan"
-        subtitle={`${pages.length} ${pages.length === 1 ? 'page' : 'pages'} · tap to rotate`}
+        subtitle={`${pages.length} ${pages.length === 1 ? 'page' : 'pages'} · tap a page to crop or rotate`}
         icon={tool.icon}
         colors={tool.colors}
       />
@@ -306,7 +308,7 @@ function Review({
               <Pressable
                 onPress={() => {
                   tap();
-                  setPages((cur) => cur.map((x) => (x.key === p.key ? { ...x, rotate: (x.rotate + 90) % 360 } : x)));
+                  setEditing(p);
                 }}
                 style={styles.pageWrap}>
                 <Image source={{ uri: p.uri }} style={[styles.pageImg, { transform: [{ rotate: `${p.rotate}deg` }] }]} contentFit="contain" />
@@ -362,6 +364,16 @@ function Review({
         />
       </Footer>
       <BusyOverlay visible={task.busy} label={task.label} progress={task.progress} colors={tool.colors} />
+      <CropModal
+        source={editing && { kind: 'image', uri: editing.uri, rotate: editing.rotate }}
+        colors={tool.colors}
+        onCancel={() => setEditing(null)}
+        onDone={(uri) => {
+          const key = editing?.key;
+          setPages((cur) => cur.map((x) => (x.key === key ? { ...x, uri, rotate: 0 } : x)));
+          setEditing(null);
+        }}
+      />
     </Screen>
   );
 }

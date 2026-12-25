@@ -46,7 +46,19 @@ export type EditPage = {
   /** Unrotated crop box size in points. */
   box: { w: number; h: number };
   anns: Ann[];
+  /** Area to keep, as fractions of the unrotated box (origin top-left). Undefined keeps the whole page. */
+  crop?: PageCrop;
 };
+
+export type PageCrop = { x: number; y: number; w: number; h: number };
+
+/** Turns a crop rect clockwise by `deg` (a multiple of 90) around the page. */
+export function rotateCrop(c: PageCrop, deg: number): PageCrop {
+  const r = (((deg % 360) + 360) % 360) / 90;
+  let out = c;
+  for (let i = 0; i < r; i++) out = { x: 1 - out.y - out.h, y: out.x, w: out.h, h: out.w };
+  return out;
+}
 
 export const uid = () => `${Date.now().toString(36)}${Math.random().toString(36).slice(2, 7)}`;
 
@@ -164,6 +176,21 @@ export async function applyEdits(uri: string, pages: EditPage[]) {
           throw encodingError(a.text);
         }
       }
+    }
+
+    // Crop last: annotations above are placed against the full page. Cropping only
+    // changes the visible box, so the cut-off content stays in the file untouched.
+    if (p.crop) {
+      const c = p.crop;
+      const x = cb.x + c.x * cb.width;
+      const y = cb.y + cb.height * (1 - c.y - c.h);
+      const w = c.w * cb.width;
+      const h = c.h * cb.height;
+      page.setMediaBox(x, y, w, h);
+      page.setCropBox(x, y, w, h);
+      page.setTrimBox(x, y, w, h);
+      page.setBleedBox(x, y, w, h);
+      page.setArtBox(x, y, w, h);
     }
   }
 

@@ -19,8 +19,21 @@ import Animated, { FadeIn, FadeInDown } from 'react-native-reanimated';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import Svg, { Path, Rect } from 'react-native-svg';
 
+import { CropModal } from '@/components/crop-modal';
 import { C, R, S } from '@/constants/theme';
-import { LINE, annBounds, moveAnn, uid, type Ann, type EditPage, type FontFamily, type InkAnn, type RectAnn, type TextBlock } from '@/lib/edit';
+import {
+  LINE,
+  annBounds,
+  moveAnn,
+  uid,
+  type Ann,
+  type EditPage,
+  type FontFamily,
+  type InkAnn,
+  type PageCrop,
+  type RectAnn,
+  type TextBlock,
+} from '@/lib/edit';
 import { strokesToPath } from '@/lib/signatures';
 import type { Gradient, IconName } from '@/lib/tools';
 
@@ -93,6 +106,7 @@ export function PageEditor({
   onChange,
   onNavigate,
   onRotate,
+  onCrop,
   onDuplicate,
   onInsertBlank,
   onDelete,
@@ -108,6 +122,8 @@ export function PageEditor({
   onChange: (anns: Ann[]) => void;
   onNavigate: (dir: -1 | 1) => void;
   onRotate: (delta: number) => void;
+  /** Sets the area of the page to keep; undefined keeps the whole page. */
+  onCrop: (crop: PageCrop | undefined) => void;
   onDuplicate: () => void;
   onInsertBlank: () => void;
   onDelete: () => void;
@@ -118,6 +134,7 @@ export function PageEditor({
   const defaultSize = Math.max(8, Math.round(page.box.w / 40));
 
   const [anns, setAnns] = useState<Ann[]>(page.anns);
+  const [cropping, setCropping] = useState(false);
   const firstMode: Mode = loadText ? 'edit' : 'text';
   const [mode, setMode] = useState<Mode>(firstMode);
   const [blocks, setBlocks] = useState<TextBlock[] | null>(null);
@@ -375,6 +392,7 @@ export function PageEditor({
             [
               ['refresh-outline', 'Rotate left', () => onRotate(-90), true],
               ['refresh-outline', 'Rotate right', () => onRotate(90), false],
+              ['crop-outline', page.crop ? 'Crop (on)' : 'Crop', () => setCropping(true), false],
               ['copy-outline', 'Duplicate', onDuplicate, false],
               ['add-circle-outline', 'Blank page', onInsertBlank, false],
               ['trash-outline', 'Delete page', onDelete, false],
@@ -536,6 +554,26 @@ export function PageEditor({
                   ]}
                 />
               )}
+              {page.crop && (
+                // Shade what the crop will remove (drawn in unrotated page space, like the annotations).
+                <View pointerEvents="none" style={StyleSheet.absoluteFill}>
+                  <View style={[styles.cropShade, { left: 0, top: 0, right: 0, height: page.crop.y * disp.h }]} />
+                  <View style={[styles.cropShade, { left: 0, right: 0, bottom: 0, height: (1 - page.crop.y - page.crop.h) * disp.h }]} />
+                  <View style={[styles.cropShade, { left: 0, top: page.crop.y * disp.h, width: page.crop.x * disp.w, height: page.crop.h * disp.h }]} />
+                  <View
+                    style={[
+                      styles.cropShade,
+                      { right: 0, top: page.crop.y * disp.h, width: (1 - page.crop.x - page.crop.w) * disp.w, height: page.crop.h * disp.h },
+                    ]}
+                  />
+                  <View
+                    style={[
+                      styles.cropEdge,
+                      { borderColor: colors[0], left: page.crop.x * disp.w, top: page.crop.y * disp.h, width: page.crop.w * disp.w, height: page.crop.h * disp.h },
+                    ]}
+                  />
+                </View>
+              )}
             </View>
               <View style={StyleSheet.absoluteFill} {...responder.panHandlers} />
             </View>
@@ -692,6 +730,15 @@ export function PageEditor({
             </KeyboardAvoidingView>
           </Modal>
         )}
+        <CropModal
+          source={cropping ? { kind: 'page', image, box: page.box, rotation: rot, crop: page.crop } : null}
+          colors={colors}
+          onCancel={() => setCropping(false)}
+          onCrop={(crop) => {
+            setCropping(false);
+            onCrop(crop);
+          }}
+        />
       </Screen>
   );
 }
@@ -739,6 +786,8 @@ const styles = StyleSheet.create({
   noPreview: { ...StyleSheet.absoluteFill, alignItems: 'center', justifyContent: 'center', gap: 6, padding: S.xl },
   noPreviewText: { color: '#A0A0B5', fontSize: 12, textAlign: 'center' },
   selection: { position: 'absolute', borderWidth: 1.5, borderStyle: 'dashed', borderRadius: 4 },
+  cropShade: { position: 'absolute', backgroundColor: 'rgba(7,7,15,0.55)' },
+  cropEdge: { position: 'absolute', borderWidth: 1.5 },
   bottom: {
     gap: S.md,
     paddingHorizontal: S.lg,
