@@ -1,5 +1,6 @@
 import { reloadAppAsync } from 'expo';
 import { File, Paths } from 'expo-file-system';
+import { DevSettings } from 'react-native';
 
 /**
  * App preferences, read synchronously once when the JS bundle loads.
@@ -31,10 +32,26 @@ function read(): Settings {
 /** The preferences this run of the app started with. */
 export const settings: Readonly<Settings> = read();
 
-/** Saves a change and reloads the app so every screen picks it up. */
+const wait = (ms: number) => new Promise((r) => setTimeout(r, ms));
+
+/**
+ * Saves a change and reloads the app so every screen picks it up. If no
+ * reload happens (Expo Go can resolve `reloadAppAsync` without reloading),
+ * falls back to React Native's dev reload, then throws so the caller can ask
+ * the user to reopen the app. The change is saved either way.
+ */
 export async function applySettings(patch: Partial<Settings>) {
   const next = { ...settings, ...patch };
   if (!file.exists) file.create();
   file.writeSync(JSON.stringify(next));
-  await reloadAppAsync('Settings changed');
+
+  reloadAppAsync('Settings changed').catch(() => {});
+  await wait(1500);
+
+  // Still running: the native reload didn't happen.
+  if (__DEV__) {
+    DevSettings.reload('Settings changed');
+    await wait(1500);
+  }
+  throw new Error('App did not reload');
 }
