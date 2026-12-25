@@ -30,8 +30,8 @@ try {
  * (react-native-google-mobile-ads plugin) before a release build.
  */
 const PRODUCTION_AD_UNITS = {
-  banner: Platform.select({ android: '', ios: '', default: '' }),
-  interstitial: Platform.select({ android: '', ios: '', default: '' }),
+  banner: Platform.select({ android: 'ca-app-pub-8284285672679424/6383042417', ios: '', default: '' }),
+  interstitial: Platform.select({ android: 'ca-app-pub-8284285672679424/4686817369', ios: '', default: '' }),
 };
 
 /** Minimum finished tasks (saved PDFs) between two interstitials. */
