@@ -12,6 +12,7 @@ import { GhostButton, PrimaryButton, Screen, Txt, tap } from '@/components/ui';
 import { C, R, S } from '@/constants/theme';
 import { recordTaskCompleted, showInterstitialThen } from '@/lib/ads';
 import { formatBytes } from '@/lib/fs';
+import { t, tn } from '@/lib/i18n';
 import { docUri, getDoc, useDocs } from '@/lib/library';
 import { previewFile, shareFile } from '@/lib/pickers';
 import { SOURCE_META, TOOLS, type ToolKey } from '@/lib/tools';
@@ -30,8 +31,8 @@ export default function Result() {
     return (
       <Screen>
         <View style={[styles.center, { paddingTop: insets.top }]}>
-          <Txt variant="h2">Document not found</Txt>
-          <GhostButton label="Go home" onPress={() => router.dismissAll()} />
+          <Txt variant="h2">{t('Document not found')}</Txt>
+          <GhostButton label={t('Go home')} onPress={() => router.dismissAll()} />
         </View>
       </Screen>
     );
@@ -52,8 +53,8 @@ export default function Result() {
           </LinearGradient>
         </Animated.View>
         <Animated.View entering={FadeInDown.delay(150)} style={{ alignItems: 'center', gap: 4 }}>
-          <Txt variant="h1">{count && Number(count) > 1 ? `${count} PDFs ready` : 'Your PDF is ready'}</Txt>
-          <Txt style={{ textAlign: 'center' }}>{note ?? 'Saved to your 1TapPDF library.'}</Txt>
+          <Txt variant="h1">{count && Number(count) > 1 ? t('{n} PDFs ready', { n: count }) : t('Your PDF is ready')}</Txt>
+          <Txt style={{ textAlign: 'center' }}>{note ?? t('Saved to your 1TapPDF library.')}</Txt>
         </Animated.View>
       </View>
 
@@ -65,7 +66,7 @@ export default function Result() {
               {doc.name}
             </Txt>
             <Txt variant="caption">
-              {doc.pages} {doc.pages === 1 ? 'page' : 'pages'} · {formatBytes(doc.size)}
+              {tn(doc.pages, '{n} page', '{n} pages')} · {formatBytes(doc.size)}
             </Txt>
           </View>
         </Animated.View>
@@ -73,51 +74,51 @@ export default function Result() {
         {prev > 0 && (
           <Animated.View entering={FadeInDown.delay(320)} style={styles.savings}>
             <View style={{ flex: 1 }}>
-              <Txt variant="overline">Before</Txt>
+              <Txt variant="overline">{t('Before')}</Txt>
               <Txt variant="h2" style={{ color: C.sub }}>
                 {formatBytes(prev)}
               </Txt>
             </View>
             <Ionicons name="arrow-forward" size={20} color={C.faint} />
             <View style={{ flex: 1, alignItems: 'flex-end' }}>
-              <Txt variant="overline">After</Txt>
+              <Txt variant="overline">{t('After')}</Txt>
               <Txt variant="h2">{formatBytes(doc.size)}</Txt>
             </View>
             <View style={[styles.savedPill, { backgroundColor: saved > 0.01 ? C.success + '26' : C.card }]}>
               <Txt variant="label" style={{ color: saved > 0.01 ? C.success : C.sub }}>
-                {saved > 0.01 ? `−${Math.round(saved * 100)}%` : 'Already lean'}
+                {saved > 0.01 ? `−${Math.round(saved * 100)}%` : t('Already lean')}
               </Txt>
             </View>
           </Animated.View>
         )}
 
         <Animated.View entering={FadeInDown.delay(380)} style={{ gap: S.sm, marginTop: S.xl }}>
-          <PrimaryButton label="Share PDF" icon="share-outline" colors={meta.colors} onPress={() => shareFile(docUri(doc))} />
-          <GhostButton label="Preview / Print" icon="eye-outline" onPress={() => previewFile(docUri(doc))} />
+          <PrimaryButton label={t('Share PDF')} icon="share-outline" colors={meta.colors} onPress={() => shareFile(docUri(doc))} />
+          <GhostButton label={t('Preview / Print')} icon="eye-outline" onPress={() => previewFile(docUri(doc))} />
         </Animated.View>
 
         <AdBanner style={{ marginTop: S.xl }} />
 
         <Animated.View entering={FadeInDown.delay(440)}>
           <Txt variant="overline" style={{ marginTop: S.xl, marginBottom: S.md }}>
-            Keep going
+            {t('Keep going')}
           </Txt>
           <View style={styles.nextRow}>
             {next.map((k) => {
-              const t = TOOLS[k];
+              const tl = TOOLS[k];
               return (
                 <Pressable
                   key={k}
                   onPress={() => {
                     tap();
-                    router.replace({ pathname: t.route, params: { docId: doc.id } });
+                    router.replace({ pathname: tl.route, params: { docId: doc.id } });
                   }}
                   style={({ pressed }) => [styles.next, pressed && { backgroundColor: C.cardHi }]}>
-                  <LinearGradient colors={t.colors} style={styles.nextIcon}>
-                    <Ionicons name={t.icon} size={18} color="#fff" />
+                  <LinearGradient colors={tl.colors} style={styles.nextIcon}>
+                    <Ionicons name={tl.icon} size={18} color="#fff" />
                   </LinearGradient>
                   <Txt variant="label" style={{ fontSize: 14 }}>
-                    {t.title}
+                    {tl.title}
                   </Txt>
                 </Pressable>
               );
@@ -125,7 +126,7 @@ export default function Result() {
           </View>
         </Animated.View>
 
-        <GhostButton label="Done" onPress={() => showInterstitialThen(() => router.dismissAll())} style={{ marginTop: S.xl, backgroundColor: 'transparent' }} />
+        <GhostButton label={t('Done')} onPress={() => showInterstitialThen(() => router.dismissAll())} style={{ marginTop: S.xl, backgroundColor: 'transparent' }} />
       </ScrollView>
     </Screen>
   );

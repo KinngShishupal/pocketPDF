@@ -4,6 +4,7 @@ import { Pressable, StyleSheet, View } from 'react-native';
 
 import { C, R, S } from '@/constants/theme';
 import { formatBytes, formatDate } from '@/lib/fs';
+import { tn } from '@/lib/i18n';
 import { thumbUri, type DocEntry } from '@/lib/library';
 import { SOURCE_META } from '@/lib/tools';
 
@@ -50,7 +51,7 @@ export function DocRow({
           {doc.name}
         </Txt>
         <Txt variant="caption" numberOfLines={1}>
-          {formatBytes(doc.size)} · {doc.pages} {doc.pages === 1 ? 'page' : 'pages'} · {formatDate(doc.createdAt)}
+          {formatBytes(doc.size)} · {tn(doc.pages, '{n} page', '{n} pages')} · {formatDate(doc.createdAt)}
         </Txt>
       </View>
       {selected !== undefined ? (

@@ -12,6 +12,7 @@ import { PageThumb } from '@/components/page-thumb';
 import { Footer, IconButton, PrimaryButton, Screen, Segmented, ToolHeader, Txt, tap } from '@/components/ui';
 import { C, R, S } from '@/constants/theme';
 import { readPages, type EditPage } from '@/lib/edit';
+import { t, tn } from '@/lib/i18n';
 import { getDoc, saveDoc } from '@/lib/library';
 import { extractPages, loadPdf } from '@/lib/pdf';
 import { usePdfRenderer } from '@/lib/pdf-renderer';
@@ -76,7 +77,7 @@ export default function Split() {
       })
       .catch((e: Error) => {
         if (!alive) return;
-        Alert.alert('Cannot open PDF', e.message);
+        Alert.alert(t('Cannot open PDF'), e.message);
         setFile(null);
       });
     return () => {
@@ -124,18 +125,18 @@ export default function Split() {
 
   const blocked = output === 'remove' && n === count;
   const label = !n
-    ? 'Select pages'
+    ? t('Select pages')
     : blocked
-      ? 'Keep at least one page'
+      ? t('Keep at least one page')
       : output === 'one'
-        ? `Extract ${n} ${n === 1 ? 'page' : 'pages'}`
+        ? tn(n, 'Extract {n} page', 'Extract {n} pages')
         : output === 'separate'
-          ? `Save ${n} separate ${n === 1 ? 'PDF' : 'PDFs'}`
-          : `Remove ${n} ${n === 1 ? 'page' : 'pages'}`;
+          ? tn(n, 'Save {n} separate PDF', 'Save {n} separate PDFs')
+          : tn(n, 'Remove {n} page', 'Remove {n} pages');
 
   const start = async () => {
     if (!file || !n || blocked) return;
-    const result = await task.run(output === 'separate' ? 'Splitting pages' : 'Building your PDF', async (report) => {
+    const result = await task.run(output === 'separate' ? t('Splitting pages') : t('Building your PDF'), async (report) => {
       const src = await loadPdf(file.uri);
       if (output === 'separate') {
         let first;
@@ -166,17 +167,17 @@ export default function Split() {
       pathname: '/result',
       params:
         output === 'separate'
-          ? { id: result.id, count: String(n), note: `${n} single-page PDFs saved to Files.` }
+          ? { id: result.id, count: String(n), note: t('{n} single-page PDFs saved to Files.', { n }) }
           : output === 'remove'
-            ? { id: result.id, note: `Removed pages ${toRanges(chosen)}. ${count - n} pages kept.` }
-            : { id: result.id, note: `Extracted pages ${toRanges(chosen)}.` },
+            ? { id: result.id, note: t('Removed pages {ranges}. {kept} pages kept.', { ranges: toRanges(chosen), kept: count - n }) }
+            : { id: result.id, note: t('Extracted pages {ranges}.', { ranges: toRanges(chosen) }) },
     });
   };
 
   return (
     <Screen glow={tool.colors[0]} glow2={tool.colors[1]}>
       {view}
-      <ToolHeader title="Split PDF" subtitle="Pick pages to extract or remove" icon={tool.icon} colors={tool.colors} />
+      <ToolHeader title={t('Split PDF')} subtitle={t('Pick pages to extract or remove')} icon={tool.icon} colors={tool.colors} />
       <ScrollView contentContainerStyle={styles.body} stickyHeaderIndices={count ? [1] : undefined}>
         <FileSlot
           file={file}
@@ -187,14 +188,14 @@ export default function Split() {
             setFile(f);
           }}
           colors={tool.colors}
-          meta={count ? `${count} pages` : undefined}
+          meta={count ? t('{n} pages', { n: count }) : undefined}
         />
 
         {count > 0 ? (
           <View style={styles.toolbar}>
             <View style={styles.countRow}>
               <Txt variant="label">
-                <Text style={{ color: tool.colors[0] }}>{n}</Text> of {count} selected
+                <Text style={{ color: tool.colors[0] }}>{n}</Text> {t('of {count} selected', { count })}
               </Txt>
               {n > 0 && (
                 <Txt variant="caption" numberOfLines={1} style={{ flex: 1, textAlign: 'right' }}>
@@ -205,11 +206,11 @@ export default function Split() {
             <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={{ gap: S.sm }}>
               {(
                 [
-                  ['all', 'All', 'checkmark-done'],
-                  ['none', 'None', 'close'],
-                  ['odd', 'Odd', 'reorder-two-outline'],
-                  ['even', 'Even', 'reorder-two'],
-                  ['invert', 'Invert', 'swap-horizontal'],
+                  ['all', t('All'), 'checkmark-done'],
+                  ['none', t('None'), 'close'],
+                  ['odd', t('Odd'), 'reorder-two-outline'],
+                  ['even', t('Even'), 'reorder-two'],
+                  ['invert', t('Invert'), 'swap-horizontal'],
                 ] as const
               ).map(([key, text, icon]) => (
                 <Pressable key={key} onPress={() => quick(key)} style={({ pressed }) => [styles.chip, pressed && { backgroundColor: C.cardHi }]}>
@@ -226,7 +227,7 @@ export default function Split() {
         {file && count === 0 && (
           <View style={styles.loading}>
             <ActivityIndicator color={tool.colors[0]} />
-            <Txt variant="caption">Reading pages…</Txt>
+            <Txt variant="caption">{t('Reading pages…')}</Txt>
           </View>
         )}
 
@@ -236,12 +237,12 @@ export default function Split() {
               <View style={styles.offline}>
                 <Ionicons name="cloud-offline-outline" size={16} color={C.sub} />
                 <Txt variant="caption" style={{ flex: 1 }}>
-                  Page previews need an internet connection. You can still pick pages by number.
+                  {t('Page previews need an internet connection. You can still pick pages by number.')}
                 </Txt>
               </View>
             )}
             <Txt variant="caption" style={{ marginBottom: S.md }}>
-              Tap pages to select · hold to preview
+              {t('Tap pages to select · hold to preview')}
             </Txt>
             <View style={styles.grid}>
               {pages.map((p, i) => {
@@ -293,9 +294,9 @@ export default function Split() {
               onChange={setOutput}
               accent={tool.colors[0]}
               options={[
-                { value: 'one', label: 'One PDF', icon: 'document-outline' },
-                { value: 'separate', label: 'Separate', icon: 'documents-outline' },
-                { value: 'remove', label: 'Remove', icon: 'trash-outline' },
+                { value: 'one', label: t('One PDF'), icon: 'document-outline' },
+                { value: 'separate', label: t('Separate'), icon: 'documents-outline' },
+                { value: 'remove', label: t('Remove'), icon: 'trash-outline' },
               ]}
             />
           </View>
@@ -307,7 +308,7 @@ export default function Split() {
         <Modal visible transparent animationType="fade" onRequestClose={() => setPreview(null)}>
           <View style={[styles.previewBackdrop, { paddingTop: insets.top + S.lg, paddingBottom: insets.bottom + S.lg }]}>
             <View style={styles.previewHead}>
-              <Txt variant="h2">Page {preview.index + 1}</Txt>
+              <Txt variant="h2">{t('Page {n}', { n: preview.index + 1 })}</Txt>
               <IconButton icon="close" onPress={() => setPreview(null)} />
             </View>
             <Pressable style={{ flex: 1, alignItems: 'center', justifyContent: 'center' }} onPress={() => setPreview(null)}>
@@ -318,7 +319,7 @@ export default function Split() {
               )}
             </Pressable>
             <PrimaryButton
-              label={selected.has(preview.index) ? 'Deselect page' : 'Select page'}
+              label={selected.has(preview.index) ? t('Deselect page') : t('Select page')}
               icon={selected.has(preview.index) ? 'remove-circle-outline' : 'checkmark-circle-outline'}
               colors={tool.colors}
               onPress={() => {

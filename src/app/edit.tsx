@@ -16,6 +16,7 @@ import { Footer, GhostButton, IconBadge, PrimaryButton, Screen, SectionLabel, To
 import { C, R, S } from '@/constants/theme';
 import { applyEdits, readPages, uid, type Ann, type EditPage, type PageCrop } from '@/lib/edit';
 import { formatBytes, formatDate } from '@/lib/fs';
+import { t, tn } from '@/lib/i18n';
 import { getDoc, saveDoc, useDocs } from '@/lib/library';
 import { usePdfRenderer } from '@/lib/pdf-renderer';
 import { fromDoc, pickPdfs, type PickedFile } from '@/lib/pickers';
@@ -76,7 +77,7 @@ export default function Edit() {
       })
       .catch((e: Error) => {
         if (!alive) return;
-        Alert.alert('Cannot open PDF', e.message);
+        Alert.alert(t('Cannot open PDF'), e.message);
         setFile(null);
       });
     return () => {
@@ -105,9 +106,9 @@ export default function Edit() {
       setFile(next);
     };
     if (!changes.total) return swap();
-    Alert.alert('Discard your changes?', 'Your edits to this PDF haven’t been saved yet.', [
-      { text: 'Keep editing', style: 'cancel' },
-      { text: 'Discard', style: 'destructive', onPress: swap },
+    Alert.alert(t('Discard your changes?'), t('Your edits to this PDF haven’t been saved yet.'), [
+      { text: t('Keep editing'), style: 'cancel' },
+      { text: t('Discard'), style: 'destructive', onPress: swap },
     ]);
   };
 
@@ -117,9 +118,9 @@ export default function Edit() {
   };
 
   const discardAll = () =>
-    Alert.alert('Discard all changes?', 'The pages go back to how they are in the original PDF.', [
-      { text: 'Cancel', style: 'cancel' },
-      { text: 'Discard', style: 'destructive', onPress: () => setPages(initial) },
+    Alert.alert(t('Discard all changes?'), t('The pages go back to how they are in the original PDF.'), [
+      { text: t('Cancel'), style: 'cancel' },
+      { text: t('Discard'), style: 'destructive', onPress: () => setPages(initial) },
     ]);
 
   /** Opens a page full-screen, upgrading its preview to a sharp render. */
@@ -160,13 +161,13 @@ export default function Edit() {
     },
     onDelete: () => {
       if (pages.length <= 1) {
-        Alert.alert('Keep at least one page', 'A PDF needs at least one page.');
+        Alert.alert(t('Keep at least one page'), t('A PDF needs at least one page.'));
         return;
       }
-      Alert.alert(`Delete page ${index + 1}?`, 'You can still discard all changes by leaving without saving.', [
-        { text: 'Cancel', style: 'cancel' },
+      Alert.alert(t('Delete page {n}?', { n: index + 1 }), t('You can still discard all changes by leaving without saving.'), [
+        { text: t('Cancel'), style: 'cancel' },
         {
-          text: 'Delete',
+          text: t('Delete'),
           style: 'destructive',
           onPress: () => {
             const neighbour = pages[index + 1] ?? pages[index - 1];
@@ -181,19 +182,19 @@ export default function Edit() {
 
   const save = async () => {
     if (!file) return;
-    const doc = await task.run('Saving your edits', async () => {
+    const doc = await task.run(t('Saving your edits'), async () => {
       const res = await applyEdits(file.uri, pages);
       return saveDoc({ name: `${file.name} (edited)`, source: 'edit', pages: res.pages, bytes: res.bytes });
     });
     if (doc) {
       const parts = [
-        changes.edits && `${changes.edits} ${changes.edits === 1 ? 'edit' : 'edits'}`,
-        changes.cropped && `${changes.cropped} cropped`,
-        changes.rotated && `${changes.rotated} rotated`,
+        changes.edits && tn(changes.edits, '{n} edit', '{n} edits'),
+        changes.cropped && t('{n} cropped', { n: changes.cropped }),
+        changes.rotated && t('{n} rotated', { n: changes.rotated }),
       ].filter(Boolean);
       router.replace({
         pathname: '/result',
-        params: { id: doc.id, note: parts.length ? `${parts.join(' · ')} across ${pages.length} pages.` : 'Page changes applied.' },
+        params: { id: doc.id, note: parts.length ? t('{changes} across {n} pages.', { changes: parts.join(' · '), n: pages.length }) : t('Page changes applied.') },
       });
     }
   };
@@ -203,7 +204,7 @@ export default function Edit() {
   return (
     <Screen glow={tool.colors[0]} glow2={tool.colors[1]}>
       {view}
-      <ToolHeader title="Edit PDF" subtitle="Edit text, annotate, crop, rotate & reorder" icon={tool.icon} colors={tool.colors} />
+      <ToolHeader title={t('Edit PDF')} subtitle={t('Edit text, annotate, crop, rotate & reorder')} icon={tool.icon} colors={tool.colors} />
 
       {!file ? (
         <StartScreen onDevice={fromDevice} onLibrary={() => setLibraryOpen(true)} onPick={(d) => chooseFile(d)} />
@@ -214,7 +215,7 @@ export default function Edit() {
           {loading ? (
             <View style={styles.loading}>
               <ActivityIndicator color={tool.colors[1]} />
-              <Txt variant="caption">Reading pages…</Txt>
+              <Txt variant="caption">{t('Reading pages…')}</Txt>
             </View>
           ) : (
             <Animated.View entering={FadeIn}>
@@ -224,14 +225,14 @@ export default function Edit() {
                 <View style={styles.offline}>
                   <Ionicons name="cloud-offline-outline" size={16} color={C.sub} />
                   <Txt variant="caption" style={{ flex: 1 }}>
-                    Page previews need an internet connection. You can still edit; changes are placed exactly.
+                    {t('Page previews need an internet connection. You can still edit; changes are placed exactly.')}
                   </Txt>
                 </View>
               )}
 
               <View style={styles.hintRow}>
-                <Hint icon="hand-left-outline" text="Tap a page to edit" />
-                {pages.length > 1 && <Hint icon="move-outline" text="Hold & drag to reorder" />}
+                <Hint icon="hand-left-outline" text={t('Tap a page to edit')} />
+                {pages.length > 1 && <Hint icon="move-outline" text={t('Hold & drag to reorder')} />}
               </View>
 
               <SortableGrid
@@ -274,7 +275,7 @@ export default function Edit() {
       {file && (
         <Footer>
           <PrimaryButton
-            label={changes.total ? 'Save as new PDF' : 'No changes yet'}
+            label={changes.total ? t('Save as new PDF') : t('No changes yet')}
             icon="save-outline"
             colors={tool.colors}
             disabled={!pages.length || !changes.total}
@@ -338,19 +339,19 @@ function StartScreen({
             </View>
           </View>
           <Txt variant="h1" style={{ textAlign: 'center' }}>
-            Edit any PDF
+            {t('Edit any PDF')}
           </Txt>
-          <Txt style={{ textAlign: 'center' }}>Change text, mark up, crop and rearrange pages. Your original stays untouched.</Txt>
+          <Txt style={{ textAlign: 'center' }}>{t('Change text, mark up, crop and rearrange pages. Your original stays untouched.')}</Txt>
           <View style={{ alignSelf: 'stretch', gap: S.sm, marginTop: S.md }}>
-            <PrimaryButton label="Choose from device" icon="folder-open-outline" colors={tool.colors} onPress={onDevice} />
-            <GhostButton label="Pick from library" icon="albums-outline" onPress={onLibrary} />
+            <PrimaryButton label={t('Choose from device')} icon="folder-open-outline" colors={tool.colors} onPress={onDevice} />
+            <GhostButton label={t('Pick from library')} icon="albums-outline" onPress={onLibrary} />
           </View>
         </LinearGradient>
       </Animated.View>
 
       {recent.length > 0 && (
         <Animated.View entering={FadeInDown.delay(80).duration(450)}>
-          <SectionLabel>Recent documents</SectionLabel>
+          <SectionLabel>{t('Recent documents')}</SectionLabel>
           <View style={styles.recentCard}>
             {recent.map((d, i) => (
               <Pressable
@@ -366,11 +367,11 @@ function StartScreen({
                     {d.name}
                   </Txt>
                   <Txt variant="caption">
-                    {d.pages} {d.pages === 1 ? 'page' : 'pages'} · {formatBytes(d.size)} · {formatDate(d.createdAt)}
+                    {tn(d.pages, '{n} page', '{n} pages')} · {formatBytes(d.size)} · {formatDate(d.createdAt)}
                   </Txt>
                 </View>
                 <View style={[styles.openPill, { backgroundColor: tool.colors[0] + '26' }]}>
-                  <Text style={[styles.openPillText, { color: tool.colors[1] }]}>Edit</Text>
+                  <Text style={[styles.openPillText, { color: tool.colors[1] }]}>{t('Edit')}</Text>
                 </View>
               </Pressable>
             ))}
@@ -385,7 +386,7 @@ function StartScreen({
 // ---------- File loaded ----------
 
 function DocBar({ file, pages, onChange, onLibrary }: { file: PickedFile; pages: number; onChange: () => void; onLibrary: () => void }) {
-  const meta = [pages ? `${pages} ${pages === 1 ? 'page' : 'pages'}` : null, file.size ? formatBytes(file.size) : null].filter(Boolean).join(' · ');
+  const meta = [pages ? tn(pages, '{n} page', '{n} pages') : null, file.size ? formatBytes(file.size) : null].filter(Boolean).join(' · ');
   return (
     <Animated.View entering={FadeIn} style={styles.docBar}>
       <IconBadge icon="document-text" colors={tool.colors} size={44} />
@@ -393,21 +394,21 @@ function DocBar({ file, pages, onChange, onLibrary }: { file: PickedFile; pages:
         <Txt variant="label" numberOfLines={1}>
           {file.name}
         </Txt>
-        <Txt variant="caption">{meta || 'PDF document'}</Txt>
+        <Txt variant="caption">{meta || t('PDF document')}</Txt>
       </View>
       <Pressable
         hitSlop={6}
         onPress={() => {
           tap();
-          Alert.alert('Open another PDF', undefined, [
-            { text: 'From device', onPress: onChange },
-            { text: 'From library', onPress: onLibrary },
-            { text: 'Cancel', style: 'cancel' },
+          Alert.alert(t('Open another PDF'), undefined, [
+            { text: t('From device'), onPress: onChange },
+            { text: t('From library'), onPress: onLibrary },
+            { text: t('Cancel'), style: 'cancel' },
           ]);
         }}
         style={({ pressed }) => [styles.changeBtn, pressed && { backgroundColor: C.cardHi }]}>
         <Ionicons name="swap-horizontal" size={15} color={C.text} />
-        <Text style={styles.changeText}>Change</Text>
+        <Text style={styles.changeText}>{t('Change')}</Text>
       </Pressable>
     </Animated.View>
   );
@@ -415,10 +416,10 @@ function DocBar({ file, pages, onChange, onLibrary }: { file: PickedFile; pages:
 
 function ChangesStrip({ changes, onDiscard }: { changes: Changes; onDiscard: () => void }) {
   const chips: { icon: IconName; label: string }[] = [];
-  if (changes.edits) chips.push({ icon: 'brush', label: `${changes.edits} ${changes.edits === 1 ? 'edit' : 'edits'}` });
-  if (changes.cropped) chips.push({ icon: 'crop', label: `${changes.cropped} cropped` });
-  if (changes.rotated) chips.push({ icon: 'refresh', label: `${changes.rotated} rotated` });
-  if (changes.structure) chips.push({ icon: 'layers-outline', label: 'Pages changed' });
+  if (changes.edits) chips.push({ icon: 'brush', label: tn(changes.edits, '{n} edit', '{n} edits') });
+  if (changes.cropped) chips.push({ icon: 'crop', label: t('{n} cropped', { n: changes.cropped }) });
+  if (changes.rotated) chips.push({ icon: 'refresh', label: t('{n} rotated', { n: changes.rotated }) });
+  if (changes.structure) chips.push({ icon: 'layers-outline', label: t('Pages changed') });
 
   return (
     <View style={styles.changes}>
@@ -433,13 +434,13 @@ function ChangesStrip({ changes, onDiscard }: { changes: Changes; onDiscard: () 
             ))}
           </View>
           <Pressable hitSlop={8} onPress={onDiscard}>
-            <Text style={styles.discard}>Discard</Text>
+            <Text style={styles.discard}>{t('Discard')}</Text>
           </Pressable>
         </>
       ) : (
         <View style={styles.chips}>
           <Ionicons name="sparkles-outline" size={14} color={C.faint} />
-          <Txt variant="caption">No changes yet. Open a page to start editing.</Txt>
+          <Txt variant="caption">{t('No changes yet. Open a page to start editing.')}</Txt>
         </View>
       )}
     </View>
@@ -484,7 +485,7 @@ function PageCell({
       <View style={styles.badges}>
         {page.src === null && (
           <View style={[styles.badge, { backgroundColor: C.surface2 }]}>
-            <Text style={styles.badgeText}>NEW</Text>
+            <Text style={styles.badgeText}>{t('NEW')}</Text>
           </View>
         )}
         {page.anns.length > 0 && (

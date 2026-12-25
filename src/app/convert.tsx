@@ -16,6 +16,7 @@ import { convertFiles, type ConvertItem, type Orientation, type Paper } from '@/
 import { extOf, formatOf } from '@/lib/converters';
 import { appendPhrase } from '@/lib/dictation';
 import { stampName } from '@/lib/fs';
+import { t, tn } from '@/lib/i18n';
 import { saveDoc } from '@/lib/library';
 import { imagesToPdf, type PageSize } from '@/lib/pdf';
 import { pickAnyFiles, pickImages, type PickedFile } from '@/lib/pickers';
@@ -88,7 +89,7 @@ export default function Convert() {
   };
 
   const convertImages = async () => {
-    const doc = await task.run('Building your PDF', async (report) => {
+    const doc = await task.run(t('Building your PDF'), async (report) => {
       const res = await imagesToPdf(
         images.map((i) => ({ uri: i.uri, rotate: i.rotate })),
         { pageSize, margin: margins ? 24 : 0, ...QUALITY[quality] },
@@ -96,14 +97,14 @@ export default function Convert() {
       );
       return saveDoc({ name: stampName('Photos'), source: 'convert', pages: res.pages, bytes: res.bytes, thumbFrom: res.cover });
     });
-    if (doc) router.replace({ pathname: '/result', params: { id: doc.id, note: `${images.length} photos converted.` } });
+    if (doc) router.replace({ pathname: '/result', params: { id: doc.id, note: t('{n} photos converted.', { n: images.length }) } });
   };
 
   const convertText = async () => {
-    const doc = await task.run('Typesetting', async () => {
+    const doc = await task.run(t('Typesetting'), async () => {
       // expo-print may write outside the app sandbox (Expo Go on Android), so take the bytes as base64.
       const res = await Print.printToFileAsync({ html: buildHtml(title.trim(), body, font), width: 595, height: 842, base64: true });
-      if (!res.base64) throw new Error('Could not generate the PDF.');
+      if (!res.base64) throw new Error(t('Could not generate the PDF.'));
       return saveDoc({ name: title.trim() || stampName('Note'), source: 'convert', pages: res.numberOfPages, base64: res.base64 });
     });
     if (doc) router.replace({ pathname: '/result', params: { id: doc.id } });
@@ -116,20 +117,20 @@ export default function Convert() {
     for (const p of picked) {
       const format = formatOf(p.name);
       if (format) accepted.push({ ...p, key: `${Date.now()}-${Math.random().toString(36).slice(2, 7)}`, format });
-      else skipped.push(extOf(p.name) === 'pdf' ? `${p.name} (already a PDF)` : p.name);
+      else skipped.push(extOf(p.name) === 'pdf' ? t('{name} (already a PDF)', { name: p.name }) : p.name);
     }
     setFiles((cur) => [...cur, ...accepted]);
-    if (skipped.length) Alert.alert('Some files were skipped', `These formats aren't supported:\n\n${skipped.join('\n')}`);
+    if (skipped.length) Alert.alert(t('Some files were skipped'), t("These formats aren't supported:\n\n{list}", { list: skipped.join('\n') }));
   };
 
   const convertDocuments = async () => {
-    const res = await task.run(files.length > 1 ? `Converting ${files.length} files` : 'Converting file', (report) =>
+    const res = await task.run(files.length > 1 ? t('Converting {n} files', { n: files.length }) : t('Converting file'), (report) =>
       convertFiles(files, { paper, orientation, combine }, report),
     );
     if (!res) return;
     if (res.failures.length) {
       Alert.alert(
-        res.docs.length ? 'Some files failed' : 'Conversion failed',
+        res.docs.length ? t('Some files failed') : t('Conversion failed'),
         res.failures.map((x) => `• ${x.name}\n  ${x.message}`).join('\n\n'),
       );
     }
@@ -143,10 +144,10 @@ export default function Convert() {
         count: n > 1 ? String(n) : undefined,
         note:
           combine && files.length > 1
-            ? `${ok} files combined into one PDF.`
+            ? t('{n} files combined into one PDF.', { n: ok })
             : n > 1
-              ? `${n} PDFs saved to Files.`
-              : `Converted from ${files[0].format.label}.`,
+              ? t('{n} PDFs saved to Files.', { n })
+              : t('Converted from {format}.', { format: files[0].format.label }),
       },
     });
   };
@@ -155,23 +156,23 @@ export default function Convert() {
 
   return (
     <Screen glow={tool.colors[0]} glow2={tool.colors[1]}>
-      <ToolHeader title="Convert" subtitle="Documents, photos or text to PDF" icon={tool.icon} colors={tool.colors} />
+      <ToolHeader title={t('Convert')} subtitle={t('Documents, photos or text to PDF')} icon={tool.icon} colors={tool.colors} />
       <ScrollView contentContainerStyle={styles.body} keyboardShouldPersistTaps="handled">
         <Segmented
           value={mode}
           onChange={setMode}
           accent={tool.colors[0]}
           options={[
-            { value: 'files', label: 'Files', icon: 'documents-outline' },
-            { value: 'images', label: 'Photos', icon: 'images-outline' },
-            { value: 'text', label: 'Write', icon: 'create-outline' },
+            { value: 'files', label: t('Files'), icon: 'documents-outline' },
+            { value: 'images', label: t('Photos'), icon: 'images-outline' },
+            { value: 'text', label: t('Write'), icon: 'create-outline' },
           ]}
         />
 
         {mode === 'files' ? (
           <Animated.View entering={FadeIn} key="files">
-            <SectionLabel right={files.length > 0 && <Txt variant="caption">{files.length} {files.length === 1 ? 'file' : 'files'}</Txt>}>
-              {files.length ? 'Ready to convert' : 'Supported formats'}
+            <SectionLabel right={files.length > 0 && <Txt variant="caption">{tn(files.length, '{n} file', '{n} files')}</Txt>}>
+              {files.length ? t('Ready to convert') : t('Supported formats')}
             </SectionLabel>
             {files.length === 0 ? (
               <FormatWall />
@@ -184,7 +185,7 @@ export default function Convert() {
             )}
             <GhostButton
               icon="add-circle-outline"
-              label={files.length ? 'Add more files' : 'Choose files'}
+              label={files.length ? t('Add more files') : t('Choose files')}
               tint={tool.colors[1]}
               onPress={addFiles}
               style={{ marginTop: S.md, borderStyle: 'dashed', borderColor: tool.colors[0] + '88' }}
@@ -192,32 +193,32 @@ export default function Convert() {
 
             {files.length > 0 && (
               <>
-                <SectionLabel>Paper</SectionLabel>
+                <SectionLabel>{t('Paper')}</SectionLabel>
                 <Segmented
                   value={paper}
                   onChange={setPaper}
                   accent={tool.colors[0]}
                   options={[
                     { value: 'a4', label: 'A4' },
-                    { value: 'letter', label: 'Letter' },
+                    { value: 'letter', label: t('Letter') },
                   ]}
                 />
-                <SectionLabel right={<Txt variant="caption">Auto: sheets and slides go wide</Txt>}>Orientation</SectionLabel>
+                <SectionLabel right={<Txt variant="caption">{t('Auto: sheets and slides go wide')}</Txt>}>{t('Orientation')}</SectionLabel>
                 <Segmented
                   value={orientation}
                   onChange={setOrientation}
                   accent={tool.colors[0]}
                   options={[
-                    { value: 'auto', label: 'Auto', icon: 'sparkles-outline' },
-                    { value: 'portrait', label: 'Portrait', icon: 'phone-portrait-outline' },
-                    { value: 'landscape', label: 'Landscape', icon: 'phone-landscape-outline' },
+                    { value: 'auto', label: t('Auto'), icon: 'sparkles-outline' },
+                    { value: 'portrait', label: t('Portrait'), icon: 'phone-portrait-outline' },
+                    { value: 'landscape', label: t('Landscape'), icon: 'phone-landscape-outline' },
                   ]}
                 />
                 {files.length > 1 && (
                   <Card style={{ marginTop: S.md, paddingVertical: S.sm }}>
                     <ToggleRow
-                      label="Combine into one PDF"
-                      hint="In the order listed above"
+                      label={t('Combine into one PDF')}
+                      hint={t('In the order listed above')}
                       value={combine}
                       onChange={setCombine}
                       accent={tool.colors[0]}
@@ -229,8 +230,8 @@ export default function Convert() {
           </Animated.View>
         ) : mode === 'images' ? (
           <Animated.View entering={FadeIn} key="images">
-            <SectionLabel right={images.length > 0 && <Txt variant="caption">Tap a photo to crop or rotate</Txt>}>
-              {`Photos · ${images.length}`}
+            <SectionLabel right={images.length > 0 && <Txt variant="caption">{t('Tap a photo to crop or rotate')}</Txt>}>
+              {t('Photos · {n}', { n: images.length })}
             </SectionLabel>
             <View style={styles.grid}>
               {images.map((img, i) => (
@@ -260,54 +261,54 @@ export default function Convert() {
                 <Pressable onPress={addImages} style={[styles.imgWrap, styles.addTile]}>
                   <Ionicons name="add" size={30} color={tool.colors[1]} />
                   <Txt variant="caption" style={{ color: tool.colors[1], fontWeight: '700' }}>
-                    Add photos
+                    {t('Add photos')}
                   </Txt>
                 </Pressable>
               </View>
             </View>
 
-            <SectionLabel>Page size</SectionLabel>
+            <SectionLabel>{t('Page size')}</SectionLabel>
             <Segmented
               value={pageSize}
               onChange={setPageSize}
               accent={tool.colors[0]}
               options={[
                 { value: 'a4', label: 'A4' },
-                { value: 'letter', label: 'Letter' },
-                { value: 'fit', label: 'Fit photo' },
+                { value: 'letter', label: t('Letter') },
+                { value: 'fit', label: t('Fit photo') },
               ]}
             />
-            <SectionLabel>Quality</SectionLabel>
+            <SectionLabel>{t('Quality')}</SectionLabel>
             <Segmented
               value={quality}
               onChange={setQuality}
               accent={tool.colors[0]}
               options={[
-                { value: 'high', label: 'High' },
-                { value: 'standard', label: 'Standard' },
-                { value: 'small', label: 'Small' },
+                { value: 'high', label: t('High') },
+                { value: 'standard', label: t('Standard') },
+                { value: 'small', label: t('Small') },
               ]}
             />
             <Card style={{ marginTop: S.md, paddingVertical: S.sm }}>
-              <ToggleRow label="Page margins" hint="White border around each photo" value={margins} onChange={setMargins} accent={tool.colors[0]} />
+              <ToggleRow label={t('Page margins')} hint={t('White border around each photo')} value={margins} onChange={setMargins} accent={tool.colors[0]} />
             </Card>
           </Animated.View>
         ) : (
           <Animated.View entering={FadeIn} key="text">
-            <SectionLabel>Title</SectionLabel>
+            <SectionLabel>{t('Title')}</SectionLabel>
             <TextInput
               value={title}
               onChangeText={setTitle}
-              placeholder="Meeting notes"
+              placeholder={t('Meeting notes')}
               placeholderTextColor={C.faint}
               style={styles.input}
             />
-            <SectionLabel right={<Txt variant="caption">{body.length} chars</Txt>}>Content</SectionLabel>
+            <SectionLabel right={<Txt variant="caption">{t('{n} chars', { n: body.length })}</Txt>}>{t('Content')}</SectionLabel>
             <TextInput
               ref={bodyRef}
               value={body}
               onChangeText={setBody}
-              placeholder="Type, paste, or tap the mic below and speak. Blank lines start new paragraphs."
+              placeholder={t('Type, paste, or tap the mic below and speak. Blank lines start new paragraphs.')}
               placeholderTextColor={C.faint}
               multiline
               textAlignVertical="top"
@@ -318,15 +319,15 @@ export default function Convert() {
               onPhrase={(phrase) => setBody((b) => appendPhrase(b, phrase))}
               onFallback={() => bodyRef.current?.focus()}
             />
-            <SectionLabel>Typeface</SectionLabel>
+            <SectionLabel>{t('Typeface')}</SectionLabel>
             <Segmented
               value={font}
               onChange={setFont}
               accent={tool.colors[0]}
               options={[
-                { value: 'clean', label: 'Clean' },
-                { value: 'serif', label: 'Serif' },
-                { value: 'mono', label: 'Mono' },
+                { value: 'clean', label: t('Clean') },
+                { value: 'serif', label: t('Serif') },
+                { value: 'mono', label: t('Mono') },
               ]}
             />
           </Animated.View>
@@ -337,13 +338,15 @@ export default function Convert() {
           label={
             mode === 'files'
               ? files.length
-                ? `Convert ${files.length} ${files.length === 1 ? 'file' : 'files'}${combine && files.length > 1 ? ' into 1 PDF' : ''}`
-                : 'Choose files first'
+                ? combine && files.length > 1
+                  ? t('Convert {n} files into 1 PDF', { n: files.length })
+                  : tn(files.length, 'Convert {n} file', 'Convert {n} files')
+                : t('Choose files first')
               : mode === 'images'
                 ? images.length
-                  ? `Create PDF · ${images.length} pages`
-                  : 'Add photos first'
-                : 'Create PDF'
+                  ? t('Create PDF · {n} pages', { n: images.length })
+                  : t('Add photos first')
+                : t('Create PDF')
           }
           icon="sparkles"
           colors={tool.colors}

@@ -3,6 +3,7 @@ import { File } from 'expo-file-system';
 import { useSyncExternalStore } from 'react';
 
 import { cleanName, docsDir, ensureDirs, thumbsDir, writeFile } from './fs';
+import { t } from './i18n';
 import type { DocSource } from './tools';
 
 export type DocEntry = {
@@ -101,7 +102,7 @@ export async function saveDoc(opts: {
     target.writeSync(opts.base64, { encoding: 'base64' });
   }
   else if (opts.fromUri) new File(opts.fromUri).copySync(target);
-  else throw new Error('Nothing to save');
+  else throw new Error(t('Nothing to save'));
 
   const entry: DocEntry = {
     id,

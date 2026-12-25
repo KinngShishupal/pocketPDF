@@ -34,6 +34,7 @@ import {
   type RectAnn,
   type TextBlock,
 } from '@/lib/edit';
+import { t, tn } from '@/lib/i18n';
 import { strokesToPath } from '@/lib/signatures';
 import type { Gradient, IconName } from '@/lib/tools';
 
@@ -43,23 +44,23 @@ type Mode = 'edit' | 'select' | 'text' | 'draw' | 'highlight' | 'whiteout';
 type Size = { w: number; h: number };
 
 const MODES: { key: Mode; label: string; icon: IconName }[] = [
-  { key: 'edit', label: 'Edit text', icon: 'create-outline' },
-  { key: 'text', label: 'Add text', icon: 'text' },
-  { key: 'draw', label: 'Draw', icon: 'brush' },
-  { key: 'highlight', label: 'Highlight', icon: 'color-fill' },
-  { key: 'whiteout', label: 'Whiteout', icon: 'square' },
-  { key: 'select', label: 'Move', icon: 'hand-left-outline' },
+  { key: 'edit', label: t('Edit text'), icon: 'create-outline' },
+  { key: 'text', label: t('Add text'), icon: 'text' },
+  { key: 'draw', label: t('Draw'), icon: 'brush' },
+  { key: 'highlight', label: t('Highlight'), icon: 'color-fill' },
+  { key: 'whiteout', label: t('Whiteout'), icon: 'square' },
+  { key: 'select', label: t('Move'), icon: 'hand-left-outline' },
 ];
 const INK = ['#111827', '#DC2626', '#2563EB', '#059669', '#F59E0B'];
 const MARKER = ['#FDE047', '#86EFAC', '#F9A8D4', '#93C5FD'];
 const PEN = { thin: 1.5, medium: 3, thick: 6 } as const;
 const HINT: Record<Mode, string> = {
-  edit: 'Tap any outlined line to change its text',
-  select: 'Tap an item to select it, drag to move',
-  text: 'Tap where the text should go',
-  draw: 'Draw freely on the page',
-  highlight: 'Drag across the area to highlight',
-  whiteout: 'Drag to cover content with white',
+  edit: t('Tap any outlined line to change its text'),
+  select: t('Tap an item to select it, drag to move'),
+  text: t('Tap where the text should go'),
+  draw: t('Draw freely on the page'),
+  highlight: t('Drag across the area to highlight'),
+  whiteout: t('Drag to cover content with white'),
 };
 
 const clamp = (v: number) => Math.min(1, Math.max(0, v));
@@ -368,7 +369,7 @@ export function PageEditor({
             }}
             style={({ pressed }) => [styles.done, { backgroundColor: colors[0], opacity: pressed ? 0.8 : 1 }]}>
             <Ionicons name="checkmark" size={18} color="#fff" />
-            <Text style={styles.doneText}>Done</Text>
+            <Text style={styles.doneText}>{t('Done')}</Text>
           </Pressable>
           <View style={styles.pager}>
             <IconButton icon="chevron-back" size={34} tint={index > 0 ? C.text : C.faint} onPress={() => index > 0 && onNavigate(-1)} />
@@ -390,15 +391,14 @@ export function PageEditor({
         <ScrollView horizontal showsHorizontalScrollIndicator={false} style={{ flexGrow: 0 }} contentContainerStyle={styles.pageActions}>
           {(
             [
-              ['refresh-outline', 'Rotate left', () => onRotate(-90), true],
-              ['refresh-outline', 'Rotate right', () => onRotate(90), false],
-              ['crop-outline', page.crop ? 'Crop (on)' : 'Crop', () => setCropping(true), false],
-              ['copy-outline', 'Duplicate', onDuplicate, false],
-              ['add-circle-outline', 'Blank page', onInsertBlank, false],
-              ['trash-outline', 'Delete page', onDelete, false],
+              ['refresh-outline', t('Rotate left'), () => onRotate(-90), true, false],
+              ['refresh-outline', t('Rotate right'), () => onRotate(90), false, false],
+              ['crop-outline', page.crop ? t('Crop (on)') : t('Crop'), () => setCropping(true), false, false],
+              ['copy-outline', t('Duplicate'), onDuplicate, false, false],
+              ['add-circle-outline', t('Blank page'), onInsertBlank, false, false],
+              ['trash-outline', t('Delete page'), onDelete, false, true],
             ] as const
-          ).map(([icon, label, action, mirror]) => {
-            const danger = label === 'Delete page';
+          ).map(([icon, label, action, mirror, danger]) => {
             return (
               <Pressable
                 key={label}
@@ -439,7 +439,7 @@ export function PageEditor({
                 page.src !== null && (
                   <View style={styles.noPreview}>
                     <Ionicons name="cloud-offline-outline" size={22} color="#A0A0B5" />
-                    <Text style={styles.noPreviewText}>Preview unavailable — edits are still placed exactly</Text>
+                    <Text style={styles.noPreviewText}>{t('Preview unavailable — edits are still placed exactly')}</Text>
                   </View>
                 )
               )}
@@ -583,13 +583,13 @@ export function PageEditor({
         <View style={[styles.bottom, { paddingBottom: insets.bottom + S.md }]}>
           {sel && mode === 'select' ? (
             <Animated.View entering={FadeInDown.duration(180)} style={styles.context}>
-              {sel.type === 'replace' && <GhostButton compact icon="create-outline" label="Edit text" onPress={() => editBlock(sel)} />}
+              {sel.type === 'replace' && <GhostButton compact icon="create-outline" label={t('Edit text')} onPress={() => editBlock(sel)} />}
               {sel.type === 'text' && (
                 <>
                   <GhostButton
                     compact
                     icon="create-outline"
-                    label="Edit"
+                    label={t('Edit')}
                     onPress={() => setTextDraft({ id: sel.id, nx: sel.nx, ny: sel.ny, text: sel.text, size: sel.size, bold: sel.bold })}
                   />
                   <IconButton icon="remove" size={34} onPress={() => commit(anns.map((a) => (a.id === sel.id && a.type === 'text' ? { ...a, size: Math.max(6, a.size - 2) } : a)))} />
@@ -603,7 +603,7 @@ export function PageEditor({
               <GhostButton
                 compact
                 icon="trash-outline"
-                label={sel.type === 'replace' ? 'Restore original' : 'Delete'}
+                label={sel.type === 'replace' ? t('Restore original') : t('Delete')}
                 tint={C.danger}
                 onPress={() => {
                   commit(anns.filter((a) => a.id !== sel.id));
@@ -619,15 +619,15 @@ export function PageEditor({
                   <Txt variant="caption" style={{ flex: 1 }} numberOfLines={2}>
                     {!loadText
                       ? page.src === null
-                        ? 'Blank pages have no existing text. Use Add text instead.'
-                        : 'Finding text needs an internet connection (for page previews).'
+                        ? t('Blank pages have no existing text. Use Add text instead.')
+                        : t('Finding text needs an internet connection (for page previews).')
                       : textLoading
-                        ? 'Finding text on this page…'
+                        ? t('Finding text on this page…')
                         : textError
-                          ? "Couldn't read the text on this page."
+                          ? t("Couldn't read the text on this page.")
                           : blocks && blocks.length === 0
-                            ? 'No editable text here. It may be a scanned image; try Whiteout + Add text.'
-                            : `${blocks?.length ?? 0} lines found · ${editCount} edited`}
+                            ? t('No editable text here. It may be a scanned image; try Whiteout + Add text.')
+                            : t('{lines} lines found · {edited} edited', { lines: blocks?.length ?? 0, edited: editCount })}
                   </Txt>
                 </View>
               )}
@@ -671,7 +671,7 @@ export function PageEditor({
                 ))}
               {(mode === 'select' || mode === 'whiteout') && (
                 <Txt variant="caption" style={{ flex: 1 }}>
-                  {anns.length} {anns.length === 1 ? 'edit' : 'edits'} on this page
+                  {tn(anns.length, '{n} edit on this page', '{n} edits on this page')}
                 </Txt>
               )}
             </View>
@@ -694,10 +694,10 @@ export function PageEditor({
           <Modal transparent animationType="fade" onRequestClose={() => setTextDraft(null)}>
             <KeyboardAvoidingView behavior={Platform.OS === 'ios' ? 'padding' : 'height'} style={styles.sheetBackdrop}>
               <Animated.View entering={FadeIn.duration(150)} style={styles.sheet}>
-                <Txt variant="h2">{textDraft.block || textDraft.id ? 'Edit text' : 'Add text'}</Txt>
+                <Txt variant="h2">{textDraft.block || textDraft.id ? t('Edit text') : t('Add text')}</Txt>
                 {textDraft.block && (
                   <Txt variant="caption" numberOfLines={2}>
-                    Original: “{textDraft.block.text}” · Clear it to remove the line
+                    {t('Original: “{text}” · Clear it to remove the line', { text: textDraft.block.text })}
                   </Txt>
                 )}
                 <TextInput
@@ -705,7 +705,7 @@ export function PageEditor({
                   onChangeText={(text) => setTextDraft({ ...textDraft, text })}
                   autoFocus
                   multiline={!textDraft.block}
-                  placeholder="Type here…"
+                  placeholder={t('Type here…')}
                   placeholderTextColor={C.faint}
                   style={styles.input}
                 />
@@ -723,8 +723,8 @@ export function PageEditor({
                   </Pressable>
                 </View>
                 <View style={{ flexDirection: 'row', gap: S.sm }}>
-                  <GhostButton label="Cancel" onPress={() => setTextDraft(null)} style={{ flex: 1 }} />
-                  <PrimaryButton label={textDraft.block ? 'Replace' : textDraft.id ? 'Update' : 'Add'} colors={colors} onPress={saveText} style={{ flex: 1 }} />
+                  <GhostButton label={t('Cancel')} onPress={() => setTextDraft(null)} style={{ flex: 1 }} />
+                  <PrimaryButton label={textDraft.block ? t('Replace') : textDraft.id ? t('Update') : t('Add')} colors={colors} onPress={saveText} style={{ flex: 1 }} />
                 </View>
               </Animated.View>
             </KeyboardAvoidingView>

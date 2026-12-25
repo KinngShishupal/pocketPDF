@@ -10,6 +10,7 @@ import { LibraryPicker } from '@/components/library-picker';
 import { Footer, GhostButton, IconBadge, IconButton, PrimaryButton, Screen, SectionLabel, ToolHeader, Txt } from '@/components/ui';
 import { C, R, S } from '@/constants/theme';
 import { formatBytes, stampName } from '@/lib/fs';
+import { t, tn } from '@/lib/i18n';
 import { getDoc, saveDoc } from '@/lib/library';
 import { mergeFiles } from '@/lib/pdf';
 import { fromDoc, pickImages, pickPdfs, type PickedFile } from '@/lib/pickers';
@@ -44,34 +45,34 @@ export default function Merge() {
     });
 
   const start = async () => {
-    const doc = await task.run('Merging files', async (report) => {
+    const doc = await task.run(t('Merging files'), async (report) => {
       const res = await mergeFiles(items, report);
       const firstImage = items.find((i) => i.kind === 'image')?.uri;
       return saveDoc({ name, source: 'merge', pages: res.pages, bytes: res.bytes, thumbFrom: items[0].kind === 'image' ? firstImage : undefined });
     });
-    if (doc) router.replace({ pathname: '/result', params: { id: doc.id, note: `${items.length} files combined into one.` } });
+    if (doc) router.replace({ pathname: '/result', params: { id: doc.id, note: t('{n} files combined into one.', { n: items.length }) } });
   };
 
   return (
     <Screen glow={tool.colors[0]} glow2={tool.colors[1]}>
-      <ToolHeader title="Merge" subtitle="PDFs and photos into one file" icon={tool.icon} colors={tool.colors} />
+      <ToolHeader title={t('Merge')} subtitle={t('PDFs and photos into one file')} icon={tool.icon} colors={tool.colors} />
       <ScrollView contentContainerStyle={styles.body} keyboardShouldPersistTaps="handled">
         <View style={styles.addRow}>
-          <GhostButton compact icon="document-outline" label="PDFs" onPress={async () => add(await pickPdfs(true))} style={{ flex: 1 }} />
-          <GhostButton compact icon="images-outline" label="Photos" onPress={async () => add(await pickImages())} style={{ flex: 1 }} />
-          <GhostButton compact icon="albums-outline" label="Library" onPress={() => setLibraryOpen(true)} style={{ flex: 1 }} />
+          <GhostButton compact icon="document-outline" label={t('PDFs')} onPress={async () => add(await pickPdfs(true))} style={{ flex: 1 }} />
+          <GhostButton compact icon="images-outline" label={t('Photos')} onPress={async () => add(await pickImages())} style={{ flex: 1 }} />
+          <GhostButton compact icon="albums-outline" label={t('Library')} onPress={() => setLibraryOpen(true)} style={{ flex: 1 }} />
         </View>
 
-        <SectionLabel right={items.length > 0 && <Txt variant="caption">Use arrows to reorder</Txt>}>
-          {`Order · ${items.length} ${items.length === 1 ? 'file' : 'files'}`}
+        <SectionLabel right={items.length > 0 && <Txt variant="caption">{t('Use arrows to reorder')}</Txt>}>
+          {tn(items.length, 'Order · {n} file', 'Order · {n} files')}
         </SectionLabel>
 
         {items.length === 0 ? (
           <View style={styles.empty}>
             <IconBadge icon={tool.icon} colors={tool.colors} size={60} />
-            <Txt variant="label">Add at least two files</Txt>
+            <Txt variant="label">{t('Add at least two files')}</Txt>
             <Txt variant="caption" style={{ textAlign: 'center' }}>
-              Mix PDFs and photos — each photo becomes its own page.
+              {t('Mix PDFs and photos — each photo becomes its own page.')}
             </Txt>
           </View>
         ) : (
@@ -95,7 +96,7 @@ export default function Merge() {
                     {item.name}
                   </Txt>
                   <Txt variant="caption">
-                    {item.kind === 'pdf' ? 'PDF' : 'Photo'}
+                    {item.kind === 'pdf' ? 'PDF' : t('Photo')}
                     {item.size ? ` · ${formatBytes(item.size)}` : ''}
                   </Txt>
                 </View>
@@ -107,12 +108,12 @@ export default function Merge() {
           </View>
         )}
 
-        <SectionLabel>File name</SectionLabel>
-        <TextInput value={name} onChangeText={setName} style={styles.input} placeholderTextColor={C.faint} placeholder="Merged document" />
+        <SectionLabel>{t('File name')}</SectionLabel>
+        <TextInput value={name} onChangeText={setName} style={styles.input} placeholderTextColor={C.faint} placeholder={t('Merged document')} />
       </ScrollView>
       <Footer>
         <PrimaryButton
-          label={items.length < 2 ? 'Add files to merge' : `Merge ${items.length} files`}
+          label={items.length < 2 ? t('Add files to merge') : t('Merge {n} files', { n: items.length })}
           icon="git-merge"
           colors={tool.colors}
           disabled={items.length < 2}

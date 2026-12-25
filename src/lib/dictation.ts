@@ -2,6 +2,8 @@ import { useEffect, useRef, useState } from 'react';
 import { Alert, Linking } from 'react-native';
 import type { ExpoSpeechRecognitionModule as SpeechModule } from 'expo-speech-recognition';
 
+import { t } from './i18n';
+
 /**
  * expo-speech-recognition ships native code that Expo Go doesn't include and
  * throws on import when it's missing, so it is loaded optionally. In Expo Go
@@ -78,13 +80,13 @@ export function useDictation(onPhrase: (text: string) => void) {
       speech.addListener('error', (e) => {
         if (e.error === 'no-speech' || e.error === 'aborted') return;
         if (e.error === 'not-allowed') {
-          Alert.alert('Microphone blocked', 'Allow microphone and speech recognition for 1TapPDF in Settings.', [
-            { text: 'Cancel', style: 'cancel' },
-            { text: 'Open Settings', onPress: () => Linking.openSettings() },
+          Alert.alert(t('Microphone blocked'), t('Allow microphone and speech recognition for 1TapPDF in Settings.'), [
+            { text: t('Cancel'), style: 'cancel' },
+            { text: t('Open Settings'), onPress: () => Linking.openSettings() },
           ]);
           return;
         }
-        Alert.alert('Voice typing stopped', e.message || e.error);
+        Alert.alert(t('Voice typing stopped'), e.message || e.error);
       }),
     ];
     return () => {
@@ -96,14 +98,14 @@ export function useDictation(onPhrase: (text: string) => void) {
   const start = async (lang: string) => {
     if (!speech) return;
     if (!speech.isRecognitionAvailable()) {
-      Alert.alert('Voice typing unavailable', 'This device has no speech recognition service. Install or enable Google speech services and try again.');
+      Alert.alert(t('Voice typing unavailable'), t('This device has no speech recognition service. Install or enable Google speech services and try again.'));
       return;
     }
     const perm = await speech.requestPermissionsAsync();
     if (!perm.granted) {
-      Alert.alert('Microphone needed', 'Allow microphone access to type by speaking.', [
-        { text: 'Cancel', style: 'cancel' },
-        { text: 'Open Settings', onPress: () => Linking.openSettings() },
+      Alert.alert(t('Microphone needed'), t('Allow microphone access to type by speaking.'), [
+        { text: t('Cancel'), style: 'cancel' },
+        { text: t('Open Settings'), onPress: () => Linking.openSettings() },
       ]);
       return;
     }

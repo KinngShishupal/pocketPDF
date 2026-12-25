@@ -11,6 +11,7 @@ import { DocRow } from '@/components/doc-row';
 import { IconButton, Screen, Segmented, Txt } from '@/components/ui';
 import { C, R, S } from '@/constants/theme';
 import { formatBytes } from '@/lib/fs';
+import { t, tn } from '@/lib/i18n';
 import { saveDoc, useDocs, type DocEntry } from '@/lib/library';
 import { getPdfInfo } from '@/lib/pdf';
 import { pickPdfs } from '@/lib/pickers';
@@ -36,7 +37,7 @@ export default function Files() {
   const importFiles = async () => {
     const picked = await pickPdfs(true);
     if (!picked.length) return;
-    await task.run(`Importing ${picked.length} ${picked.length === 1 ? 'file' : 'files'}`, async (report) => {
+    await task.run(tn(picked.length, 'Importing {n} file', 'Importing {n} files'), async (report) => {
       for (let i = 0; i < picked.length; i++) {
         const { pages } = await getPdfInfo(picked[i].uri);
         await saveDoc({ name: picked[i].name, source: 'import', pages, fromUri: picked[i].uri });
@@ -49,9 +50,9 @@ export default function Files() {
     <Screen glow="#3A86FF" glow2="#8B5CF6">
       <View style={[styles.head, { paddingTop: insets.top + S.lg }]}>
         <View style={{ flex: 1 }}>
-          <Txt variant="display">Files</Txt>
+          <Txt variant="display">{t('Files')}</Txt>
           <Txt variant="caption">
-            {docs.length} {docs.length === 1 ? 'document' : 'documents'} · {formatBytes(docs.reduce((n, d) => n + d.size, 0))}
+            {tn(docs.length, '{n} document', '{n} documents')} · {formatBytes(docs.reduce((n, d) => n + d.size, 0))}
           </Txt>
         </View>
         <IconButton icon="add" size={46} onPress={importFiles} style={{ backgroundColor: C.accent, borderColor: C.accent }} />
@@ -63,7 +64,7 @@ export default function Files() {
           <TextInput
             value={query}
             onChangeText={setQuery}
-            placeholder="Search documents"
+            placeholder={t('Search documents')}
             placeholderTextColor={C.faint}
             style={styles.searchInput}
             returnKeyType="search"
@@ -74,9 +75,9 @@ export default function Files() {
           value={sort}
           onChange={setSort}
           options={[
-            { value: 'recent', label: 'Recent', icon: 'time-outline' },
-            { value: 'name', label: 'Name', icon: 'text-outline' },
-            { value: 'size', label: 'Size', icon: 'resize-outline' },
+            { value: 'recent', label: t('Recent'), icon: 'time-outline' },
+            { value: 'name', label: t('Name'), icon: 'text-outline' },
+            { value: 'size', label: t('Size'), icon: 'resize-outline' },
           ]}
         />
       </View>
@@ -97,9 +98,9 @@ export default function Files() {
             <View style={styles.emptyIcon}>
               <Ionicons name={q ? 'search' : 'documents-outline'} size={34} color={C.accent} />
             </View>
-            <Txt variant="h2">{q ? 'No matches' : 'Nothing here yet'}</Txt>
+            <Txt variant="h2">{q ? t('No matches') : t('Nothing here yet')}</Txt>
             <Txt style={{ textAlign: 'center' }}>
-              {q ? 'Try a different name.' : 'Tap + to import PDFs, or create one with any tool.'}
+              {q ? t('Try a different name.') : t('Tap + to import PDFs, or create one with any tool.')}
             </Txt>
           </View>
         }

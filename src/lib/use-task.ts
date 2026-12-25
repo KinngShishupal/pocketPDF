@@ -3,6 +3,7 @@ import { useState } from 'react';
 import { Alert } from 'react-native';
 
 import { clearWork } from './fs';
+import { t } from './i18n';
 
 /** Runs a long PDF job behind the busy overlay and surfaces failures as alerts. */
 export function useTask() {
@@ -21,7 +22,7 @@ export function useTask() {
       return result;
     } catch (e) {
       Haptics.notificationAsync(Haptics.NotificationFeedbackType.Error).catch(() => {});
-      Alert.alert('Something went wrong', e instanceof Error ? e.message : String(e));
+      Alert.alert(t('Something went wrong'), e instanceof Error ? e.message : String(e));
       return undefined;
     } finally {
       setLabel(null);

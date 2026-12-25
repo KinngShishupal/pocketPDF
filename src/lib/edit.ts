@@ -1,5 +1,6 @@
 import { BlendMode, LineCapStyle, StandardFonts, degrees, type PDFFont } from 'pdf-lib';
 
+import { t } from './i18n';
 import { hexToRgb, loadPdf, newDoc } from './pdf';
 import { strokesToPath, type Point } from './signatures';
 
@@ -100,7 +101,9 @@ const STANDARD: Record<FontFamily, [StandardFonts, StandardFonts, StandardFonts,
 };
 
 const encodingError = (text: string) =>
-  new Error(`"${text.slice(0, 24)}" contains characters the PDF font can't encode. Use Latin letters, digits and common symbols.`);
+  new Error(
+    t("\"{text}\" contains characters the PDF font can't encode. Use Latin letters, digits and common symbols.", { text: text.slice(0, 24) }),
+  );
 
 export async function applyEdits(uri: string, pages: EditPage[]) {
   const src = await loadPdf(uri);

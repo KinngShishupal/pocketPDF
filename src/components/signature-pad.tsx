@@ -3,6 +3,7 @@ import { PanResponder, StyleSheet, View } from 'react-native';
 import Svg, { Path } from 'react-native-svg';
 
 import { C, R } from '@/constants/theme';
+import { t } from '@/lib/i18n';
 import { strokesToPath, type Point } from '@/lib/signatures';
 
 import { Txt } from './ui';
@@ -55,7 +56,7 @@ export function SignaturePad({
     <View style={[styles.pad, { height }]} {...responder.panHandlers}>
       <View pointerEvents="none" style={styles.baseline} />
       <Txt variant="overline" style={styles.hint}>
-        {strokes.length ? ' ' : 'Sign here'}
+        {strokes.length ? ' ' : t('Sign here')}
       </Txt>
       <Svg pointerEvents="none" style={StyleSheet.absoluteFill}>
         {!!committed && (

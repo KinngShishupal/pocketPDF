@@ -3,6 +3,7 @@ import { FlatList, Modal, StyleSheet, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { C, R, S } from '@/constants/theme';
+import { t, tn } from '@/lib/i18n';
 import { useDocs, type DocEntry } from '@/lib/library';
 
 import { DocRow } from './doc-row';
@@ -44,8 +45,8 @@ export function LibraryPicker({
           <View style={styles.grabber} />
           <View style={styles.head}>
             <View style={{ flex: 1 }}>
-              <Txt variant="h2">From 1TapPDF</Txt>
-              <Txt variant="caption">{multiple ? 'Tap files in the order you want them' : 'Choose a document'}</Txt>
+              <Txt variant="h2">{t('From 1TapPDF')}</Txt>
+              <Txt variant="caption">{multiple ? t('Tap files in the order you want them') : t('Choose a document')}</Txt>
             </View>
             <IconButton icon="close" onPress={close} />
           </View>
@@ -55,7 +56,7 @@ export function LibraryPicker({
             contentContainerStyle={{ gap: S.sm, paddingBottom: S.lg }}
             ListEmptyComponent={
               <Txt style={{ textAlign: 'center', paddingVertical: S.xxl }}>
-                No documents yet. Scan or import one first.
+                {t('No documents yet. Scan or import one first.')}
               </Txt>
             }
             renderItem={({ item }) => (
@@ -68,7 +69,7 @@ export function LibraryPicker({
           />
           {multiple && (
             <PrimaryButton
-              label={picked.length ? `Add ${picked.length} ${picked.length === 1 ? 'file' : 'files'}` : 'Select files'}
+              label={picked.length ? tn(picked.length, 'Add {n} file', 'Add {n} files') : t('Select files')}
               disabled={!picked.length}
               onPress={() => {
                 onSelect(picked.map((id) => docs.find((d) => d.id === id)!).filter(Boolean));

@@ -5,6 +5,7 @@ import mammoth from 'mammoth';
 import * as XLSX from 'xlsx';
 
 import { readBytes } from './fs';
+import { t } from './i18n';
 import type { IconName } from './tools';
 
 export type SourceKind = 'docx' | 'doc' | 'odt' | 'rtf' | 'sheet' | 'csv' | 'pptx' | 'md' | 'html' | 'text' | 'code' | 'image';
@@ -13,17 +14,17 @@ export type Format = { kind: SourceKind; label: string; exts: string[]; icon: Ic
 
 export const FORMATS: Format[] = [
   { kind: 'docx', label: 'Word', exts: ['docx', 'docm', 'dotx'], icon: 'document-text', color: '#2B7CD3' },
-  { kind: 'doc', label: 'Word 97–2003', exts: ['doc'], icon: 'document-text-outline', color: '#4A90E2', note: 'Text only' },
+  { kind: 'doc', label: t('Word 97–2003'), exts: ['doc'], icon: 'document-text-outline', color: '#4A90E2', note: t('Text only') },
   { kind: 'sheet', label: 'Excel', exts: ['xlsx', 'xlsm', 'xls', 'xlsb', 'ods', 'numbers'], icon: 'grid', color: '#21A366' },
   { kind: 'csv', label: 'CSV', exts: ['csv', 'tsv'], icon: 'list', color: '#34C38F' },
-  { kind: 'pptx', label: 'PowerPoint', exts: ['pptx'], icon: 'easel', color: '#D35230', note: 'Text & pictures' },
+  { kind: 'pptx', label: 'PowerPoint', exts: ['pptx'], icon: 'easel', color: '#D35230', note: t('Text & pictures') },
   { kind: 'odt', label: 'OpenDocument', exts: ['odt'], icon: 'document', color: '#3E9BD6' },
-  { kind: 'rtf', label: 'Rich Text', exts: ['rtf'], icon: 'reader', color: '#8E7CC3' },
-  { kind: 'text', label: 'Text', exts: ['txt', 'text', 'log'], icon: 'document-outline', color: '#94A3B8' },
+  { kind: 'rtf', label: t('Rich Text'), exts: ['rtf'], icon: 'reader', color: '#8E7CC3' },
+  { kind: 'text', label: t('Text'), exts: ['txt', 'text', 'log'], icon: 'document-outline', color: '#94A3B8' },
   { kind: 'md', label: 'Markdown', exts: ['md', 'markdown'], icon: 'logo-markdown', color: '#E2E8F0' },
-  { kind: 'html', label: 'Web page', exts: ['html', 'htm', 'xhtml'], icon: 'globe-outline', color: '#F97316' },
-  { kind: 'code', label: 'Code & data', exts: ['json', 'xml', 'yaml', 'yml', 'js', 'ts', 'py', 'java', 'c', 'cpp', 'cs', 'sql', 'css', 'sh'], icon: 'code-slash', color: '#A78BFA' },
-  { kind: 'image', label: 'Images', exts: ['jpg', 'jpeg', 'png', 'heic', 'heif', 'webp', 'gif', 'bmp'], icon: 'image', color: '#F472B6' },
+  { kind: 'html', label: t('Web page'), exts: ['html', 'htm', 'xhtml'], icon: 'globe-outline', color: '#F97316' },
+  { kind: 'code', label: t('Code & data'), exts: ['json', 'xml', 'yaml', 'yml', 'js', 'ts', 'py', 'java', 'c', 'cpp', 'cs', 'sql', 'css', 'sh'], icon: 'code-slash', color: '#A78BFA' },
+  { kind: 'image', label: t('Images'), exts: ['jpg', 'jpeg', 'png', 'heic', 'heif', 'webp', 'gif', 'bmp'], icon: 'image', color: '#F472B6' },
 ];
 
 export function extOf(name: string) {
@@ -83,18 +84,18 @@ function docToText(bytes: Uint8Array) {
   try {
     container = CFB.read(bytes, { type: 'array' });
   } catch {
-    throw new Error("This .doc file couldn't be read. Try saving it as .docx in Word first.");
+    throw new Error(t("This .doc file couldn't be read. Try saving it as .docx in Word first."));
   }
   const wordEntry = CFB.find(container, 'WordDocument');
-  if (!wordEntry?.content) throw new Error("This doesn't look like a Word 97–2003 document.");
+  if (!wordEntry?.content) throw new Error(t("This doesn't look like a Word 97–2003 document."));
   const word = Uint8Array.from(wordEntry.content as ArrayLike<number>);
   const dv = new DataView(word.buffer);
-  if (dv.getUint16(0, true) !== 0xa5ec) throw new Error('This Word file uses a very old format (Word 6/95). Save it as .docx and try again.');
+  if (dv.getUint16(0, true) !== 0xa5ec) throw new Error(t('This Word file uses a very old format (Word 6/95). Save it as .docx and try again.'));
   const flags = dv.getUint16(0x0a, true);
-  if (flags & 0x0100) throw new Error('This document is password-protected.');
+  if (flags & 0x0100) throw new Error(t('This document is password-protected.'));
 
   const table = CFB.find(container, flags & 0x0200 ? '1Table' : '0Table');
-  if (!table?.content) throw new Error('This Word document is missing its text table.');
+  if (!table?.content) throw new Error(t('This Word document is missing its text table.'));
   const tbl = Uint8Array.from(table.content as ArrayLike<number>);
   const tdv = new DataView(tbl.buffer);
   const fcClx = dv.getUint32(0x01a2, true);
@@ -103,7 +104,7 @@ function docToText(bytes: Uint8Array) {
   // Skip any Prc entries, then read the PlcPcd piece table.
   let pos = fcClx;
   while (pos < fcClx + lcbClx && tbl[pos] === 0x01) pos += 3 + tdv.getUint16(pos + 1, true);
-  if (tbl[pos] !== 0x02) throw new Error("This Word document's text couldn't be located.");
+  if (tbl[pos] !== 0x02) throw new Error(t("This Word document's text couldn't be located."));
   const lcb = tdv.getUint32(pos + 1, true);
   const plc = pos + 5;
   const n = (lcb - 4) / 12;
@@ -161,7 +162,7 @@ async function pptxToHtml(bytes: Uint8Array) {
     .map((p) => p.match(/^ppt\/slides\/slide(\d+)\.xml$/))
     .filter((m): m is RegExpMatchArray => !!m)
     .sort((a, b) => Number(a[1]) - Number(b[1]));
-  if (!slides.length) throw new Error('No slides found in this presentation.');
+  if (!slides.length) throw new Error(t('No slides found in this presentation.'));
 
   const out: string[] = [];
   for (const [path, num] of slides) {
@@ -213,7 +214,7 @@ async function odtToHtml(bytes: Uint8Array) {
   const zip = await JSZip.loadAsync(bytes);
   const xml = (await zip.file('content.xml')?.async('string')) ?? '';
   const body = xml.match(/<office:text[^>]*>([\s\S]*)<\/office:text>/)?.[1];
-  if (!body) throw new Error("This OpenDocument file has no text body.");
+  if (!body) throw new Error(t("This OpenDocument file has no text body."));
   return body
     .replace(/<text:sequence-decls>[\s\S]*?<\/text:sequence-decls>/g, '')
     .replace(/<text:h(\s[^>]*)?>([\s\S]*?)<\/text:h>/g, (_, attrs: string | undefined, inner: string) => {
@@ -246,7 +247,7 @@ async function odtToHtml(bytes: Uint8Array) {
 const RTF_SKIP = new Set(['fonttbl', 'colortbl', 'stylesheet', 'info', 'pict', 'header', 'footer', 'headerl', 'headerr', 'footerl', 'footerr', 'listtable', 'listoverridetable', 'rsidtbl', 'generator', 'xmlnstbl', 'themedata', 'colorschememapping', 'latentstyles', 'datastore']);
 
 function rtfToText(rtf: string) {
-  if (!rtf.startsWith('{\\rtf')) throw new Error("This doesn't look like an RTF file.");
+  if (!rtf.startsWith('{\\rtf')) throw new Error(t("This doesn't look like an RTF file."));
   let out = '';
   const stack: { skip: boolean; uc: number }[] = [];
   let skip = false;
@@ -467,6 +468,6 @@ export async function fileToHtml(uri: string, name: string, kind: SourceKind) {
     case 'code':
       return wrap(title, codeToHtml(await new File(uri).text(), extOf(name)), true);
     case 'image':
-      throw new Error('Images are converted directly.');
+      throw new Error(t('Images are converted directly.'));
   }
 }

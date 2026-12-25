@@ -13,6 +13,7 @@ import {
 } from 'pdf-lib';
 
 import { readBytes, tempFile, writeFile } from './fs';
+import { t } from './i18n';
 
 export type Progress = (done: number, total: number) => void;
 
@@ -41,9 +42,9 @@ export async function loadPdf(uri: string) {
   } catch (e) {
     const msg = e instanceof Error ? e.message : String(e);
     if (/encrypt/i.test(msg)) {
-      throw new Error('This PDF is password-protected. Unlock it first, then try again.');
+      throw new Error(t('This PDF is password-protected. Unlock it first, then try again.'));
     }
-    throw new Error("This file couldn't be read as a PDF.");
+    throw new Error(t("This file couldn't be read as a PDF."));
   }
 }
 
@@ -135,9 +136,9 @@ export async function mergeFiles(items: MergeInput[], onProgress?: Progress) {
 }
 
 export const COMPRESS_LEVELS = {
-  light: { label: 'Light', detail: 'Best quality, gentle savings', maxDim: 2200, quality: 0.72 },
-  balanced: { label: 'Balanced', detail: 'Recommended for sharing', maxDim: 1600, quality: 0.55 },
-  strong: { label: 'Extreme', detail: 'Smallest file, lower quality', maxDim: 1100, quality: 0.38 },
+  light: { label: t('Light'), detail: t('Best quality, gentle savings'), maxDim: 2200, quality: 0.72 },
+  balanced: { label: t('Balanced'), detail: t('Recommended for sharing'), maxDim: 1600, quality: 0.55 },
+  strong: { label: t('Extreme'), detail: t('Smallest file, lower quality'), maxDim: 1100, quality: 0.38 },
 } as const;
 
 export type CompressLevel = keyof typeof COMPRESS_LEVELS;

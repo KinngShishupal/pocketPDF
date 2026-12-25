@@ -3,6 +3,7 @@ import { StyleSheet, Text, View, type StyleProp, type ViewStyle } from 'react-na
 
 import { C, R, S } from '@/constants/theme';
 import { adRequestOptions, adsReady, getAdsModule, getBannerUnitId, subscribeAdsReady } from '@/lib/ads';
+import { t } from '@/lib/i18n';
 
 /**
  * An adaptive AdMob banner in its own labeled strip, so it can't be mistaken
@@ -22,7 +23,7 @@ export function AdBanner({ style }: { style?: StyleProp<ViewStyle> }) {
 
   return (
     <View style={[styles.strip, !loaded && styles.hidden, style]}>
-      <Text style={styles.label}>Ad</Text>
+      <Text style={styles.label}>{t('Ad')}</Text>
       <BannerAd
         unitId={unitId}
         size={BannerAdSize.ANCHORED_ADAPTIVE_BANNER}

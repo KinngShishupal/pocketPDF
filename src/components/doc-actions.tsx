@@ -6,6 +6,7 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { C, R, S } from '@/constants/theme';
 import { formatBytes } from '@/lib/fs';
+import { t, tn } from '@/lib/i18n';
 import { deleteDoc, docUri, renameDoc, type DocEntry } from '@/lib/library';
 import { previewFile, shareFile } from '@/lib/pickers';
 import { TOOLS, type IconName, type ToolKey } from '@/lib/tools';
@@ -35,9 +36,9 @@ export function DocActions({ doc, onClose }: { doc: DocEntry | null; onClose: ()
   };
 
   const confirmDelete = () =>
-    Alert.alert('Delete document?', `"${doc.name}" will be removed from this device.`, [
-      { text: 'Cancel', style: 'cancel' },
-      { text: 'Delete', style: 'destructive', onPress: () => deleteDoc(doc.id) },
+    Alert.alert(t('Delete document?'), t('"{name}" will be removed from this device.', { name: doc.name }), [
+      { text: t('Cancel'), style: 'cancel' },
+      { text: t('Delete'), style: 'destructive', onPress: () => deleteDoc(doc.id) },
     ]);
 
   return (
@@ -53,7 +54,7 @@ export function DocActions({ doc, onClose }: { doc: DocEntry | null; onClose: ()
                   {doc.name}
                 </Txt>
                 <Txt variant="caption">
-                  {formatBytes(doc.size)} · {doc.pages} {doc.pages === 1 ? 'page' : 'pages'}
+                  {formatBytes(doc.size)} · {tn(doc.pages, '{n} page', '{n} pages')}
                 </Txt>
               </View>
             </View>
@@ -65,7 +66,7 @@ export function DocActions({ doc, onClose }: { doc: DocEntry | null; onClose: ()
                   onChangeText={setName}
                   autoFocus
                   selectTextOnFocus
-                  placeholder="Document name"
+                  placeholder={t('Document name')}
                   placeholderTextColor={C.faint}
                   style={styles.input}
                   returnKeyType="done"
@@ -75,7 +76,7 @@ export function DocActions({ doc, onClose }: { doc: DocEntry | null; onClose: ()
                   }}
                 />
                 <PrimaryButton
-                  label="Save name"
+                  label={t('Save name')}
                   icon="checkmark"
                   disabled={!name.trim()}
                   onPress={() => {
@@ -87,33 +88,33 @@ export function DocActions({ doc, onClose }: { doc: DocEntry | null; onClose: ()
             ) : (
               <>
                 <View style={styles.quickRow}>
-                  <Quick icon="share-outline" label="Share" onPress={act(() => shareFile(docUri(doc)))} />
-                  <Quick icon="eye-outline" label="Preview" onPress={act(() => previewFile(docUri(doc)))} />
+                  <Quick icon="share-outline" label={t('Share')} onPress={act(() => shareFile(docUri(doc)))} />
+                  <Quick icon="eye-outline" label={t('Preview')} onPress={act(() => previewFile(docUri(doc)))} />
                   <Quick
                     icon="pencil-outline"
-                    label="Rename"
+                    label={t('Rename')}
                     onPress={() => {
                       tap();
                       setName(doc.name);
                       setRenaming(true);
                     }}
                   />
-                  <Quick icon="trash-outline" label="Delete" tint={C.danger} onPress={act(confirmDelete)} />
+                  <Quick icon="trash-outline" label={t('Delete')} tint={C.danger} onPress={act(confirmDelete)} />
                 </View>
                 <Txt variant="overline" style={{ marginTop: S.lg, marginBottom: S.sm }}>
-                  Continue with
+                  {t('Continue with')}
                 </Txt>
                 <View style={styles.toolRow}>
                   {NEXT_TOOLS.map((k) => {
-                    const t = TOOLS[k];
+                    const tool = TOOLS[k];
                     return (
                       <Pressable
                         key={k}
-                        onPress={act(() => router.push({ pathname: t.route, params: { docId: doc.id } }))}
+                        onPress={act(() => router.push({ pathname: tool.route, params: { docId: doc.id } }))}
                         style={({ pressed }) => [styles.toolChip, pressed && { backgroundColor: C.cardHi }]}>
-                        <Ionicons name={t.icon} size={16} color={t.colors[0]} />
+                        <Ionicons name={tool.icon} size={16} color={tool.colors[0]} />
                         <Txt variant="label" style={{ fontSize: 14 }}>
-                          {t.title}
+                          {tool.title}
                         </Txt>
                       </Pressable>
                     );

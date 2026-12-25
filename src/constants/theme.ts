@@ -1,6 +1,8 @@
-import { Platform } from 'react-native';
+import { Appearance, Platform } from 'react-native';
 
-export const C = {
+import { settings } from '@/lib/settings';
+
+const DARK = {
   bg: '#07070F',
   surface: '#10101C',
   surface2: '#181828',
@@ -15,7 +17,32 @@ export const C = {
   accent2: '#EC4899',
   success: '#2EE6A6',
   danger: '#FF5470',
-} as const;
+};
+
+const LIGHT: typeof DARK = {
+  bg: '#F5F5FA',
+  surface: '#FFFFFF',
+  surface2: '#ECECF4',
+  card: 'rgba(20,20,43,0.04)',
+  cardHi: 'rgba(20,20,43,0.08)',
+  border: 'rgba(20,20,43,0.09)',
+  borderStrong: 'rgba(20,20,43,0.16)',
+  text: '#14142B',
+  sub: '#55556F',
+  faint: '#8F8FA6',
+  accent: '#7C4DEB',
+  accent2: '#DB2777',
+  success: '#0FA37F',
+  danger: '#E11D48',
+};
+
+/**
+ * The active color scheme, fixed for this run of the app. "System" follows
+ * the phone's setting at launch; changing the preference reloads the app.
+ */
+export const isDark = settings.theme === 'system' ? Appearance.getColorScheme() !== 'light' : settings.theme === 'dark';
+
+export const C = isDark ? DARK : LIGHT;
 
 export const Brand = ['#8B5CF6', '#EC4899'] as const;
 

@@ -2,6 +2,7 @@ import * as Print from 'expo-print';
 
 import { WIDE_KINDS, fileToHtml, type Format } from './converters';
 import { stampName, tempFile, writeFile } from './fs';
+import { t } from './i18n';
 import { saveDoc, type DocEntry } from './library';
 import { PAGE_SIZES, imagesToPdf, mergeFiles } from './pdf';
 
@@ -25,7 +26,7 @@ async function convertOne(item: ConvertItem, opts: ConvertOptions) {
   const landscape = opts.orientation === 'landscape' || (opts.orientation === 'auto' && WIDE_KINDS.includes(item.format.kind));
   // base64: expo-print may write outside the app sandbox (Expo Go on Android).
   const res = await Print.printToFileAsync({ html, width: landscape ? h : w, height: landscape ? w : h, base64: true });
-  if (!res.base64) throw new Error('The PDF could not be generated.');
+  if (!res.base64) throw new Error(t('The PDF could not be generated.'));
   if (!out.exists) out.create();
   out.writeSync(res.base64, { encoding: 'base64' });
   return { uri: out.uri, pages: res.numberOfPages, thumb: undefined as string | undefined };

@@ -15,6 +15,7 @@ import Animated, {
 
 import { C, R, S } from '@/constants/theme';
 import { DICTATION_LANGS, useDictation } from '@/lib/dictation';
+import { t } from '@/lib/i18n';
 import type { Gradient } from '@/lib/tools';
 
 import { Txt, tap } from './ui';
@@ -55,9 +56,9 @@ export function VoicePanel({
     tap();
     if (!available) {
       Alert.alert(
-        'Use your keyboard mic',
-        'Live voice typing needs a development build of 1TapPDF (it isn\'t included in Expo Go).\n\nFor now, tap the 🎤 on your keyboard to dictate into the text box.',
-        [{ text: 'Got it', onPress: onFallback }],
+        t('Use your keyboard mic'),
+        t('Live voice typing needs a development build of 1TapPDF (it isn\'t included in Expo Go).\n\nFor now, tap the 🎤 on your keyboard to dictate into the text box.'),
+        [{ text: t('Got it'), onPress: onFallback }],
       );
       return;
     }
@@ -82,13 +83,13 @@ export function VoicePanel({
         </Pressable>
 
         <View style={{ flex: 1, gap: 2 }}>
-          <Txt variant="label">{listening ? 'Listening…' : 'Speak to type'}</Txt>
+          <Txt variant="label">{listening ? t('Listening…') : t('Speak to type')}</Txt>
           <Txt variant="caption" numberOfLines={2}>
             {listening
-              ? 'Say "new paragraph" or "new line". Tap stop when done.'
+              ? t('Say "new paragraph" or "new line". Tap stop when done.')
               : available
-                ? 'Your words are added to the end of the text.'
-                : 'Tap to dictate with your keyboard mic.'}
+                ? t('Your words are added to the end of the text.')
+                : t('Tap to dictate with your keyboard mic.')}
           </Txt>
         </View>
 
@@ -116,7 +117,7 @@ export function VoicePanel({
             ))}
           </View>
           <Text style={[styles.partial, !partial && { color: C.faint }]} numberOfLines={3}>
-            {partial || 'Start speaking…'}
+            {partial || t('Start speaking…')}
           </Text>
         </Animated.View>
       )}
@@ -125,7 +126,7 @@ export function VoicePanel({
         <Pressable style={styles.backdrop} onPress={() => setPicking(false)}>
           <View style={styles.sheet}>
             <Txt variant="h2" style={{ marginBottom: S.sm }}>
-              Dictation language
+              {t('Dictation language')}
             </Txt>
             {DICTATION_LANGS.map((l) => (
               <Pressable

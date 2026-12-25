@@ -25,6 +25,7 @@ import {
   tap,
 } from '@/components/ui';
 import { C, R, S } from '@/constants/theme';
+import { t, tn } from '@/lib/i18n';
 import { getDoc, saveDoc } from '@/lib/library';
 import { getPdfInfo, signPdf, type SignatureData } from '@/lib/pdf';
 import { usePdfRenderer } from '@/lib/pdf-renderer';
@@ -110,7 +111,7 @@ export default function Sign() {
         setPageIndex(info.pages - 1); // signatures usually go on the last page
       })
       .catch((e: Error) => {
-        Alert.alert('Cannot open PDF', e.message);
+        Alert.alert(t('Cannot open PDF'), e.message);
         setFile(null);
       });
     return () => {
@@ -172,14 +173,14 @@ export default function Sign() {
 
   const apply = async () => {
     if (!file || !sig) return;
-    const doc = await task.run('Signing document', async () => {
+    const doc = await task.run(t('Signing document'), async () => {
       const res = await signPdf(file.uri, sig, { pageIndex, allPages, nx: pos.nx, ny: pos.ny, wf, color: ink, addDate });
       return saveDoc({ name: `${file.name} (signed)`, source: 'sign', pages: res.pages, bytes: res.bytes });
     });
     if (doc) {
       router.replace({
         pathname: '/result',
-        params: { id: doc.id, note: allPages ? 'Signed on every page.' : `Signed on page ${pageIndex + 1}.` },
+        params: { id: doc.id, note: allPages ? t('Signed on every page.') : t('Signed on page {n}.', { n: pageIndex + 1 }) },
       });
     }
   };
@@ -187,7 +188,7 @@ export default function Sign() {
   return (
     <Screen glow={tool.colors[0]} glow2={tool.colors[1]}>
       {view}
-      <ToolHeader title="Sign PDF" subtitle="Draw once, sign anything" icon={tool.icon} colors={tool.colors} />
+      <ToolHeader title={t('Sign PDF')} subtitle={t('Draw once, sign anything')} icon={tool.icon} colors={tool.colors} />
       <ScrollView contentContainerStyle={styles.body}>
         <FileSlot
           file={file}
@@ -196,10 +197,10 @@ export default function Sign() {
             setFile(f);
           }}
           colors={tool.colors}
-          meta={sizes.length ? `${sizes.length} pages` : undefined}
+          meta={sizes.length ? tn(sizes.length, '{n} page', '{n} pages') : undefined}
         />
 
-        <SectionLabel>Your signature</SectionLabel>
+        <SectionLabel>{t('Your signature')}</SectionLabel>
         <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={{ gap: S.sm }}>
           <Pressable
             onPress={() => {
@@ -209,7 +210,7 @@ export default function Sign() {
             style={[styles.sigCard, styles.newSig, { borderColor: tool.colors[0] + '88' }]}>
             <Ionicons name="brush" size={22} color={tool.colors[0]} />
             <Txt variant="caption" style={{ color: tool.colors[0], fontWeight: '700' }}>
-              Draw new
+              {t('Draw new')}
             </Txt>
           </Pressable>
           {signatures.map((s) => {
@@ -222,9 +223,9 @@ export default function Sign() {
                   setSigId(s.id);
                 }}
                 onLongPress={() =>
-                  Alert.alert('Delete signature?', undefined, [
-                    { text: 'Cancel', style: 'cancel' },
-                    { text: 'Delete', style: 'destructive', onPress: () => removeSignature(s.id) },
+                  Alert.alert(t('Delete signature?'), undefined, [
+                    { text: t('Cancel'), style: 'cancel' },
+                    { text: t('Delete'), style: 'destructive', onPress: () => removeSignature(s.id) },
                   ])
                 }
                 style={[styles.sigCard, active && { borderColor: tool.colors[0], borderWidth: 2 }]}>
@@ -254,7 +255,7 @@ export default function Sign() {
           <View style={{ flex: 1 }} />
           <IconButton icon="remove" size={34} onPress={() => setWf((w) => Math.max(0.12, w - 0.04))} />
           <Txt variant="caption" style={{ width: 44, textAlign: 'center' }}>
-            Size
+            {t('Size')}
           </Txt>
           <IconButton icon="add" size={34} onPress={() => setWf((w) => Math.min(0.8, w + 0.04))} />
         </View>
@@ -273,7 +274,7 @@ export default function Sign() {
                   </View>
                 )
               }>
-              Drag to position
+              {t('Drag to position')}
             </SectionLabel>
             <View style={styles.stage}>
               <View style={[styles.page, { width: canvas.w, height: canvas.h }]}>
@@ -289,7 +290,7 @@ export default function Sign() {
                 </View>
                 )}
                 <Txt variant="caption" style={styles.pageNum}>
-                  Page {pageIndex + 1}
+                  {t('Page {n}', { n: pageIndex + 1 })}
                 </Txt>
                 <View
                   {...drag.panHandlers}
@@ -297,7 +298,7 @@ export default function Sign() {
                   <SigPreview sig={sig} color={ink} width={boxW} height={boxH} />
                   {addDate && (
                     <Txt variant="caption" style={{ fontSize: 8, color: ink }}>
-                      Signed {new Date().toLocaleDateString(undefined, { month: 'short', day: 'numeric', year: 'numeric' })}
+                      {t('Signed {date}', { date: new Date().toLocaleDateString(undefined, { month: 'short', day: 'numeric', year: 'numeric' }) })}
                     </Txt>
                   )}
                   <View style={[styles.handle, { backgroundColor: tool.colors[0] }]}>
@@ -308,21 +309,21 @@ export default function Sign() {
             </View>
 
             <Card style={{ marginTop: S.md, paddingVertical: S.sm }}>
-              <ToggleRow label="Add date" hint="Prints today's date under the signature" value={addDate} onChange={setAddDate} accent={tool.colors[0]} />
+              <ToggleRow label={t('Add date')} hint={t("Prints today's date under the signature")} value={addDate} onChange={setAddDate} accent={tool.colors[0]} />
               <View style={styles.divider} />
-              <ToggleRow label="Sign every page" hint="Same position on all pages" value={allPages} onChange={setAllPages} accent={tool.colors[0]} />
+              <ToggleRow label={t('Sign every page')} hint={t('Same position on all pages')} value={allPages} onChange={setAllPages} accent={tool.colors[0]} />
             </Card>
           </Animated.View>
         )}
 
         {!sig && (
           <Txt variant="caption" style={{ marginTop: S.lg, textAlign: 'center' }}>
-            Draw a signature to start placing it.
+            {t('Draw a signature to start placing it.')}
           </Txt>
         )}
       </ScrollView>
       <Footer>
-        <PrimaryButton label="Apply signature" icon="checkmark-done" colors={tool.colors} disabled={!file || !sig || !page} onPress={apply} />
+        <PrimaryButton label={t('Apply signature')} icon="checkmark-done" colors={tool.colors} disabled={!file || !sig || !page} onPress={apply} />
       </Footer>
 
       <DrawModal
@@ -369,7 +370,7 @@ function DrawModal({
         <View style={[styles.drawHead, { paddingTop: insets.top + S.sm }]}>
           <IconButton icon="close" onPress={close} />
           <Txt variant="h2" style={{ flex: 1, textAlign: 'center' }}>
-            Draw your signature
+            {t('Draw your signature')}
           </Txt>
           <IconButton icon="arrow-undo" onPress={() => setStrokes((s) => s.slice(0, -1))} tint={strokes.length ? C.text : C.faint} />
         </View>
@@ -388,22 +389,22 @@ function DrawModal({
               </Pressable>
             ))}
             <View style={{ flex: 1 }} />
-            <GhostButton compact label="Clear" icon="trash-outline" onPress={() => setStrokes([])} />
+            <GhostButton compact label={t('Clear')} icon="trash-outline" onPress={() => setStrokes([])} />
           </View>
           <Segmented
             value={weight}
             onChange={setWeight}
             accent={tool.colors[0]}
             options={[
-              { value: 'fine', label: 'Fine' },
-              { value: 'medium', label: 'Medium' },
-              { value: 'bold', label: 'Bold' },
+              { value: 'fine', label: t('Fine') },
+              { value: 'medium', label: t('Medium') },
+              { value: 'bold', label: t('Bold') },
             ]}
           />
         </Animated.View>
         <View style={{ padding: S.lg, paddingBottom: insets.bottom + S.lg }}>
           <PrimaryButton
-            label="Save signature"
+            label={t('Save signature')}
             icon="checkmark"
             colors={tool.colors}
             disabled={!strokes.length}

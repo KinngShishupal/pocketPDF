@@ -6,6 +6,7 @@ import { Directory, File, Paths } from 'expo-file-system';
 import { Alert, Platform } from 'react-native';
 
 import { writeFile } from './fs';
+import { t } from './i18n';
 import { docUri, type DocEntry } from './library';
 
 export type PickedFile = {
@@ -59,7 +60,7 @@ export async function pickPdfs(multiple: boolean): Promise<PickedFile[]> {
       const local = await adopt(a.uri);
       files.push({ uri: local.uri, name: a.name.replace(/\.pdf$/i, ''), size: local.size, kind: 'pdf' });
     } catch (e) {
-      Alert.alert(`Couldn't open "${a.name}"`, e instanceof Error ? e.message : String(e));
+      Alert.alert(t('Couldn\'t open "{name}"', { name: a.name }), e instanceof Error ? e.message : String(e));
     }
   }
   return files;
@@ -82,7 +83,7 @@ export async function pickAnyFiles(): Promise<PickedAny[]> {
       const local = await adopt(a.uri, ext);
       files.push({ uri: local.uri, name: a.name, size: local.size });
     } catch (e) {
-      Alert.alert(`Couldn't open "${a.name}"`, e instanceof Error ? e.message : String(e));
+      Alert.alert(t('Couldn\'t open "{name}"', { name: a.name }), e instanceof Error ? e.message : String(e));
     }
   }
   return files;
@@ -109,10 +110,10 @@ export async function pickImages(limit = 0): Promise<PickedFile[]> {
 
 export async function shareFile(uri: string) {
   if (!(await Sharing.isAvailableAsync())) {
-    Alert.alert('Sharing unavailable', 'Sharing is not supported on this device.');
+    Alert.alert(t('Sharing unavailable'), t('Sharing is not supported on this device.'));
     return;
   }
-  await Sharing.shareAsync(uri, { mimeType: 'application/pdf', UTI: 'com.adobe.pdf', dialogTitle: 'Share PDF' });
+  await Sharing.shareAsync(uri, { mimeType: 'application/pdf', UTI: 'com.adobe.pdf', dialogTitle: t('Share PDF') });
 }
 
 export async function previewFile(uri: string) {

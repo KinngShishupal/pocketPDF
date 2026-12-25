@@ -1,5 +1,7 @@
 import { Directory, File, Paths } from 'expo-file-system';
 
+import { t } from './i18n';
+
 export const docsDir = new Directory(Paths.document, 'docs');
 export const thumbsDir = new Directory(docsDir, 'thumbs');
 export const workDir = new Directory(Paths.cache, 'work');
@@ -52,8 +54,8 @@ export function formatBytes(bytes: number) {
 export function formatDate(ms: number) {
   const d = new Date(ms);
   const diff = Date.now() - ms;
-  if (diff < 60_000) return 'Just now';
-  if (diff < 3_600_000) return `${Math.floor(diff / 60_000)} min ago`;
+  if (diff < 60_000) return t('Just now');
+  if (diff < 3_600_000) return t('{n} min ago', { n: Math.floor(diff / 60_000) });
   if (diff < 86_400_000 && d.getDate() === new Date().getDate()) {
     return d.toLocaleTimeString(undefined, { hour: 'numeric', minute: '2-digit' });
   }

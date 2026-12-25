@@ -10,6 +10,7 @@ import { FileSlot } from '@/components/file-slot';
 import { Footer, PrimaryButton, Screen, SectionLabel, ToolHeader, Txt, tap } from '@/components/ui';
 import { C, R, S } from '@/constants/theme';
 import { formatBytes } from '@/lib/fs';
+import { t } from '@/lib/i18n';
 import { getDoc, saveDoc } from '@/lib/library';
 import { COMPRESS_LEVELS, compressPdf, type CompressLevel } from '@/lib/pdf';
 import { fromDoc, type PickedFile } from '@/lib/pickers';
@@ -30,7 +31,7 @@ export default function Compress() {
 
   const start = async () => {
     if (!file) return;
-    const result = await task.run('Compressing images', async (report) => {
+    const result = await task.run(t('Compressing images'), async (report) => {
       const res = await compressPdf(file.uri, level, report);
       const doc = await saveDoc({ name: `${file.name} (compressed)`, source: 'compress', pages: res.pages, bytes: res.bytes });
       return { doc, res };
@@ -43,19 +44,19 @@ export default function Compress() {
         id: doc.id,
         before: String(file.size ?? new File(file.uri).size),
         note: res.totalImages
-          ? `Optimized ${res.optimized} of ${res.totalImages} images.`
-          : 'No photos found inside — structure optimized instead.',
+          ? t('Optimized {done} of {total} images.', { done: res.optimized, total: res.totalImages })
+          : t('No photos found inside — structure optimized instead.'),
       },
     });
   };
 
   return (
     <Screen glow={tool.colors[0]} glow2={tool.colors[1]}>
-      <ToolHeader title="Compress PDF" subtitle="Smaller files, same pages" icon={tool.icon} colors={tool.colors} />
+      <ToolHeader title={t('Compress PDF')} subtitle={t('Smaller files, same pages')} icon={tool.icon} colors={tool.colors} />
       <ScrollView contentContainerStyle={styles.body}>
         <FileSlot file={file} onChange={setFile} colors={tool.colors} />
 
-        <SectionLabel>Compression level</SectionLabel>
+        <SectionLabel>{t('Compression level')}</SectionLabel>
         <View style={{ gap: S.sm }}>
           {(Object.keys(COMPRESS_LEVELS) as CompressLevel[]).map((key, i) => {
             const l = COMPRESS_LEVELS[key];
@@ -77,7 +78,7 @@ export default function Compress() {
                       {key === 'balanced' && (
                         <View style={[styles.tag, { backgroundColor: tool.colors[0] + '26' }]}>
                           <Txt variant="caption" style={{ color: tool.colors[1], fontSize: 11, fontWeight: '700' }}>
-                            BEST
+                            {t('BEST')}
                           </Txt>
                         </View>
                       )}
@@ -98,13 +99,12 @@ export default function Compress() {
         <View style={styles.info}>
           <Ionicons name="information-circle-outline" size={18} color={C.sub} />
           <Txt variant="caption" style={{ flex: 1 }}>
-            Works best on scanned and photo-heavy PDFs. Text stays sharp — only embedded photos are re-encoded. Your
-            original is never modified.
+            {t('Works best on scanned and photo-heavy PDFs. Text stays sharp — only embedded photos are re-encoded. Your original is never modified.')}
           </Txt>
         </View>
       </ScrollView>
       <Footer>
-        <PrimaryButton label="Compress PDF" icon="contract" colors={tool.colors} disabled={!file} onPress={start} />
+        <PrimaryButton label={t('Compress PDF')} icon="contract" colors={tool.colors} disabled={!file} onPress={start} />
       </Footer>
       <BusyOverlay visible={task.busy} label={task.label} progress={task.progress} colors={tool.colors} />
     </Screen>

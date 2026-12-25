@@ -15,6 +15,7 @@ import { CropModal } from '@/components/crop-modal';
 import { Footer, GhostButton, IconBadge, IconButton, PrimaryButton, Screen, SectionLabel, Segmented, ToolHeader, Txt, tap } from '@/components/ui';
 import { C, R, S } from '@/constants/theme';
 import { stampName } from '@/lib/fs';
+import { t, tn } from '@/lib/i18n';
 import { saveDoc } from '@/lib/library';
 import { imagesToPdf } from '@/lib/pdf';
 import { pickImages } from '@/lib/pickers';
@@ -72,26 +73,26 @@ export default function Scan() {
   if (!permission.granted) {
     return (
       <Screen glow={tool.colors[0]} glow2={tool.colors[1]}>
-        <ToolHeader title="Scan" />
+        <ToolHeader title={t('Scan')} />
         <View style={styles.permission}>
           <Animated.View entering={ZoomIn.springify()}>
             <IconBadge icon="camera" colors={tool.colors} size={96} />
           </Animated.View>
           <Txt variant="h1" style={{ textAlign: 'center' }}>
-            Camera access
+            {t('Camera access')}
           </Txt>
           <Txt style={{ textAlign: 'center' }}>
-            1TapPDF uses your camera to capture documents. Photos stay on your device.
+            {t('1TapPDF uses your camera to capture documents. Photos stay on your device.')}
           </Txt>
           <PrimaryButton
-            label={permission.canAskAgain ? 'Allow camera' : 'Open settings'}
+            label={permission.canAskAgain ? t('Allow camera') : t('Open settings')}
             icon="camera-outline"
             colors={tool.colors}
             onPress={() => (permission.canAskAgain ? requestPermission() : Linking.openSettings())}
             style={{ alignSelf: 'stretch', marginTop: S.lg }}
           />
           <GhostButton
-            label="Import photos instead"
+            label={t('Import photos instead')}
             icon="images-outline"
             onPress={async () => {
               const picked = await pickImages();
@@ -189,7 +190,7 @@ function Camera({
           ))}
           <View style={[styles.hint, { top: frame.y + frame.h + S.lg }]}>
             <Txt variant="caption" style={{ color: '#fff', fontWeight: '600' }}>
-              {autoCrop ? 'Fit the page inside the frame' : 'Full photo will be kept'}
+              {autoCrop ? t('Fit the page inside the frame') : t('Full photo will be kept')}
             </Txt>
           </View>
         </View>
@@ -202,7 +203,7 @@ function Camera({
         <View style={styles.pill}>
           <Ionicons name="document-text" size={14} color="#fff" />
           <Txt variant="caption" style={{ color: '#fff', fontWeight: '700' }}>
-            {pages.length ? `${pages.length} ${pages.length === 1 ? 'page' : 'pages'}` : 'Document'}
+            {pages.length ? tn(pages.length, '{n} page', '{n} pages') : t('Document')}
           </Txt>
         </View>
         <View style={{ flexDirection: 'row', gap: S.sm }}>
@@ -282,7 +283,7 @@ function Review({
   const task = useTask();
 
   const create = async () => {
-    const doc = await task.run('Creating PDF', async (report) => {
+    const doc = await task.run(t('Creating PDF'), async (report) => {
       const res = await imagesToPdf(
         pages.map((p) => ({ uri: p.uri, rotate: p.rotate })),
         { pageSize: 'fit', margin: 0, ...(quality === 'color' ? { maxDim: 2200, quality: 0.8 } : { maxDim: 1500, quality: 0.6 }) },
@@ -296,8 +297,8 @@ function Review({
   return (
     <Screen glow={tool.colors[0]} glow2={tool.colors[1]}>
       <ToolHeader
-        title="Review scan"
-        subtitle={`${pages.length} ${pages.length === 1 ? 'page' : 'pages'} · tap a page to crop or rotate`}
+        title={t('Review scan')}
+        subtitle={tn(pages.length, '{n} page · tap a page to crop or rotate', '{n} pages · tap a page to crop or rotate')}
         icon={tool.icon}
         colors={tool.colors}
       />
@@ -334,29 +335,29 @@ function Review({
               style={[styles.pageWrap, styles.addPage]}>
               <Ionicons name={canUseCamera ? 'camera' : 'add'} size={26} color={tool.colors[0]} />
               <Txt variant="caption" style={{ color: tool.colors[0], fontWeight: '700' }}>
-                Add page
+                {t('Add page')}
               </Txt>
             </Pressable>
           </Animated.View>
         </View>
 
-        <SectionLabel>File name</SectionLabel>
+        <SectionLabel>{t('File name')}</SectionLabel>
         <TextInput value={name} onChangeText={setName} style={styles.input} placeholderTextColor={C.faint} />
 
-        <SectionLabel>Output</SectionLabel>
+        <SectionLabel>{t('Output')}</SectionLabel>
         <Segmented
           value={quality}
           onChange={setQuality}
           accent={tool.colors[0]}
           options={[
-            { value: 'color', label: 'Sharp', icon: 'diamond-outline' },
-            { value: 'compact', label: 'Compact', icon: 'contract-outline' },
+            { value: 'color', label: t('Sharp'), icon: 'diamond-outline' },
+            { value: 'compact', label: t('Compact'), icon: 'contract-outline' },
           ]}
         />
       </ScrollView>
       <Footer>
         <PrimaryButton
-          label={pages.length ? `Save PDF · ${pages.length} ${pages.length === 1 ? 'page' : 'pages'}` : 'Add a page first'}
+          label={pages.length ? tn(pages.length, 'Save PDF · {n} page', 'Save PDF · {n} pages') : t('Add a page first')}
           icon="download-outline"
           colors={tool.colors}
           disabled={!pages.length || !name.trim()}

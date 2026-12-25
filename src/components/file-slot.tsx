@@ -5,6 +5,7 @@ import Animated, { FadeIn } from 'react-native-reanimated';
 
 import { C, R, S } from '@/constants/theme';
 import { formatBytes } from '@/lib/fs';
+import { t } from '@/lib/i18n';
 import { fromDoc, pickPdfs, type PickedFile } from '@/lib/pickers';
 import type { Gradient } from '@/lib/tools';
 
@@ -40,7 +41,7 @@ export function FileSlot({
               {file.name}
             </Txt>
             <Txt variant="caption">
-              {[file.size ? formatBytes(file.size) : null, meta].filter(Boolean).join(' · ') || 'PDF document'}
+              {[file.size ? formatBytes(file.size) : null, meta].filter(Boolean).join(' · ') || t('PDF document')}
             </Txt>
           </View>
           <Pressable
@@ -57,13 +58,13 @@ export function FileSlot({
           <View style={[styles.emptyIcon, { backgroundColor: colors[0] + '1F' }]}>
             <Ionicons name="cloud-upload-outline" size={30} color={colors[0]} />
           </View>
-          <Txt variant="label">Choose a PDF</Txt>
+          <Txt variant="label">{t('Choose a PDF')}</Txt>
           <Txt variant="caption" style={{ textAlign: 'center' }}>
-            Pick from your device or your 1TapPDF library
+            {t('Pick from your device or your 1TapPDF library')}
           </Txt>
           <View style={styles.actions}>
-            <GhostButton icon="folder-open-outline" label="Device" onPress={fromDevice} style={{ flex: 1 }} />
-            <GhostButton icon="albums-outline" label="Library" onPress={() => setLibraryOpen(true)} style={{ flex: 1 }} />
+            <GhostButton icon="folder-open-outline" label={t('Device')} onPress={fromDevice} style={{ flex: 1 }} />
+            <GhostButton icon="albums-outline" label={t('Library')} onPress={() => setLibraryOpen(true)} style={{ flex: 1 }} />
           </View>
         </View>
       )}

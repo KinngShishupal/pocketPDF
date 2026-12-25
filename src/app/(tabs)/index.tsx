@@ -21,6 +21,7 @@ import { IconBadge, Screen, SectionLabel, Txt, tap } from '@/components/ui';
 import { Brand, C, R, S } from '@/constants/theme';
 import { isPrivacyOptionsRequired, showAdPrivacyOptions, subscribeAdsReady } from '@/lib/ads';
 import { formatBytes } from '@/lib/fs';
+import { t } from '@/lib/i18n';
 import { useDocs, type DocEntry } from '@/lib/library';
 import { TOOLS, type Tool } from '@/lib/tools';
 
@@ -43,7 +44,7 @@ export default function Home() {
               <Text style={styles.wordmark}>
                 1Tap<Text style={{ color: Brand[1] }}>PDF</Text>
               </Text>
-              <Txt variant="caption">Every PDF tool, one tap away</Txt>
+              <Txt variant="caption">{t('Every PDF tool, one tap away')}</Txt>
             </View>
           </View>
           <Pressable onPress={() => router.push('/files')} style={styles.stat}>
@@ -59,7 +60,7 @@ export default function Home() {
           <ScanHero />
         </Animated.View>
 
-        <SectionLabel>Toolkit</SectionLabel>
+        <SectionLabel>{t('Toolkit')}</SectionLabel>
         <View style={styles.grid}>
           {GRID.map((tool, i) => (
             <Animated.View key={tool.key} entering={FadeInDown.delay(140 + i * 60).duration(450)} style={styles.cell}>
@@ -75,18 +76,18 @@ export default function Home() {
             docs.length > 0 && (
               <Pressable hitSlop={8} onPress={() => router.push('/files')}>
                 <Txt variant="caption" style={{ color: C.accent, fontWeight: '700' }}>
-                  See all
+                  {t('See all')}
                 </Txt>
               </Pressable>
             )
           }>
-          Recent
+          {t('Recent')}
         </SectionLabel>
         {docs.length === 0 ? (
           <View style={styles.empty}>
             <Ionicons name="sparkles" size={22} color={C.accent} />
             <Txt style={{ textAlign: 'center' }}>
-              Your documents land here. Scan a page or pick a tool to get started.
+              {t('Your documents land here. Scan a page or pick a tool to get started.')}
             </Txt>
           </View>
         ) : (
@@ -101,7 +102,7 @@ export default function Home() {
 
         {privacyRequired && (
           <Pressable hitSlop={8} onPress={showAdPrivacyOptions} style={styles.privacy}>
-            <Txt variant="caption">Ad privacy options</Txt>
+            <Txt variant="caption">{t('Ad privacy options')}</Txt>
           </Pressable>
         )}
       </ScrollView>
@@ -138,13 +139,13 @@ function ScanHero() {
           <View style={styles.heroPill}>
             <Ionicons name="flash" size={12} color="#fff" />
             <Txt variant="caption" style={{ color: '#fff', fontWeight: '700' }}>
-              Quick scan
+              {t('Quick scan')}
             </Txt>
           </View>
           <Txt variant="h1" style={{ color: '#fff', fontSize: 28 }}>
-            Scan a{'\n'}document
+            {t('Scan a\ndocument')}
           </Txt>
-          <Txt style={{ color: 'rgba(255,255,255,0.85)' }}>Snap pages, get a crisp PDF in seconds.</Txt>
+          <Txt style={{ color: 'rgba(255,255,255,0.85)' }}>{t('Snap pages, get a crisp PDF in seconds.')}</Txt>
         </View>
         <View style={styles.camWrap}>
           <Animated.View style={[styles.camRing, ring]} />

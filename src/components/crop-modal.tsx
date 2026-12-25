@@ -7,6 +7,7 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { GhostButton, IconButton, PrimaryButton, Screen, Txt } from '@/components/ui';
 import { C, S } from '@/constants/theme';
 import { rotateCrop, type PageCrop } from '@/lib/edit';
+import { t } from '@/lib/i18n';
 import type { Gradient } from '@/lib/tools';
 
 /** Crop rectangle as fractions (0..1) of the displayed image. */
@@ -217,7 +218,7 @@ function CropEditor({ source, colors, onCancel, onDone, onCrop }: Props & { sour
       <View style={[styles.head, { paddingTop: insets.top + S.sm }]}>
         <IconButton icon="close" onPress={onCancel} />
         <Txt variant="h2" style={{ flex: 1, textAlign: 'center' }}>
-          {isPage ? 'Crop page' : 'Crop & rotate'}
+          {isPage ? t('Crop page') : t('Crop & rotate')}
         </Txt>
         {isPage ? <View style={{ width: 40 }} /> : <IconButton icon="refresh" onPress={rotate} tint={working ? C.text : C.faint} />}
       </View>
@@ -255,7 +256,7 @@ function CropEditor({ source, colors, onCancel, onDone, onCrop }: Props & { sour
             </View>
           </View>
         ) : failed ? (
-          <Txt style={{ flex: 1, textAlign: 'center', textAlignVertical: 'center' }}>This image couldn&apos;t be opened.</Txt>
+          <Txt style={{ flex: 1, textAlign: 'center', textAlignVertical: 'center' }}>{t("This image couldn't be opened.")}</Txt>
         ) : (
           <ActivityIndicator color={colors[0]} style={{ flex: 1 }} />
         )}
@@ -263,12 +264,12 @@ function CropEditor({ source, colors, onCancel, onDone, onCrop }: Props & { sour
       </View>
 
       <Txt variant="caption" style={{ textAlign: 'center', marginTop: S.sm }}>
-        Drag the corners or edges to crop · drag inside to move
+        {t('Drag the corners or edges to crop · drag inside to move')}
       </Txt>
       <View style={[styles.foot, { paddingBottom: insets.bottom + S.lg }]}>
-        <GhostButton label="Reset" icon="scan-outline" onPress={() => updateCrop(FULL)} style={{ flex: 1 }} />
+        <GhostButton label={t('Reset')} icon="scan-outline" onPress={() => updateCrop(FULL)} style={{ flex: 1 }} />
         <View style={{ flex: 2 }}>
-          <PrimaryButton label="Apply" icon="checkmark" colors={colors} disabled={!working || busy} onPress={apply} />
+          <PrimaryButton label={t('Apply')} icon="checkmark" colors={colors} disabled={!working || busy} onPress={apply} />
         </View>
       </View>
     </Screen>
