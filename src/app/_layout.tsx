@@ -7,6 +7,7 @@ import { GestureHandlerRootView } from 'react-native-gesture-handler';
 
 import { C, isDark } from '@/constants/theme';
 import { initAds } from '@/lib/ads';
+import { checkForAppUpdate } from '@/lib/app-update';
 import { clearPicked } from '@/lib/pickers';
 
 SplashScreen.preventAutoHideAsync();
@@ -23,6 +24,7 @@ export default function RootLayout() {
     SystemUI.setBackgroundColorAsync(C.bg).catch(() => {});
     SplashScreen.hideAsync();
     initAds();
+    checkForAppUpdate();
   }, []);
 
   return (

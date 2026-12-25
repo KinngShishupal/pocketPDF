@@ -14,6 +14,10 @@ const hi: Record<string, string> = {
   'Applying…': 'लागू हो रहा है…',
   Saved: 'सेव हो गया',
   'Close and reopen the app to apply this change.': 'यह बदलाव लागू करने के लिए ऐप बंद करके दोबारा खोलें।',
+  'Update available': 'अपडेट उपलब्ध है',
+  'A new version of 1TapPDF is ready with improvements and fixes. Update now to get the latest features.': '1TapPDF का नया वर्ज़न सुधारों और फ़िक्स के साथ तैयार है। नए फ़ीचर पाने के लिए अभी अपडेट करें।',
+  Later: 'बाद में',
+  Update: 'अपडेट करें',
 };
 
 export default hi;
