@@ -12,7 +12,7 @@ export function ensureDirs() {
 
 export function writeFile(file: File, data: string | Uint8Array) {
   if (!file.exists) file.create();
-  file.write(data);
+  file.writeSync(data);
 }
 
 export function readBytes(uri: string) {

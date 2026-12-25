@@ -1,9 +1,14 @@
 import { File } from 'expo-file-system';
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { StyleSheet } from 'react-native';
-import WebView, { type WebViewMessageEvent } from 'react-native-webview';
+import WebViewBase, { type WebViewMessageEvent } from 'react-native-webview';
 
 import type { TextBlock } from './edit';
+
+// react-native-webview 14 types the class as WebView<P = undefined>, and `Props & undefined`
+// collapses to `never` under React 19.3's types. Pinning P to `object` restores the props.
+const WebView = WebViewBase<object>;
+type WebViewRef = WebViewBase<object>;
 
 /**
  * Expo has no native PDF rasterizer, so pages are rendered by pdf.js inside a
@@ -168,7 +173,7 @@ type Pending = { resolve: (v: unknown) => void; reject: (e: Error) => void };
 export type RendererStatus = 'loading' | 'ready' | 'failed';
 
 export function usePdfRenderer() {
-  const web = useRef<WebView>(null);
+  const web = useRef<WebViewRef>(null);
   const pending = useRef(new Map<number, Pending>());
   const nextId = useRef(1);
   const [status, setStatus] = useState<RendererStatus>('loading');

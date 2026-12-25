@@ -27,7 +27,7 @@ async function convertOne(item: ConvertItem, opts: ConvertOptions) {
   const res = await Print.printToFileAsync({ html, width: landscape ? h : w, height: landscape ? w : h, base64: true });
   if (!res.base64) throw new Error('The PDF could not be generated.');
   if (!out.exists) out.create();
-  out.write(res.base64, { encoding: 'base64' });
+  out.writeSync(res.base64, { encoding: 'base64' });
   return { uri: out.uri, pages: res.numberOfPages, thumb: undefined as string | undefined };
 }
 

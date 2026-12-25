@@ -3,7 +3,7 @@ import { Image } from 'expo-image';
 import * as Print from 'expo-print';
 import { router, useLocalSearchParams } from 'expo-router';
 import { useRef, useState } from 'react';
-import { Alert, Pressable, ScrollView, StyleSheet, TextInput, View } from 'react-native';
+import { Alert, Pressable, ScrollView, StyleSheet, TextInput, View, type TextInputInstance } from 'react-native';
 import Animated, { FadeIn, FadeInDown, LinearTransition } from 'react-native-reanimated';
 
 import { BusyOverlay } from '@/components/busy-overlay';
@@ -77,7 +77,7 @@ export default function Convert() {
   const [title, setTitle] = useState('');
   const [body, setBody] = useState('');
   const [font, setFont] = useState<TextStyleKey>('clean');
-  const bodyRef = useRef<TextInput>(null);
+  const bodyRef = useRef<TextInputInstance>(null);
   const task = useTask();
 
   const addImages = async () => {

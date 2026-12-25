@@ -98,7 +98,7 @@ export async function saveDoc(opts: {
   if (opts.bytes) writeFile(target, opts.bytes);
   else if (opts.base64) {
     if (!target.exists) target.create();
-    target.write(opts.base64, { encoding: 'base64' });
+    target.writeSync(opts.base64, { encoding: 'base64' });
   }
   else if (opts.fromUri) new File(opts.fromUri).copySync(target);
   else throw new Error('Nothing to save');
