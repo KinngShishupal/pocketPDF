@@ -35,10 +35,8 @@ export default function Home() {
 
   return (
     <Screen>
-      <ScrollView
-        contentContainerStyle={{ paddingTop: insets.top + S.lg, paddingHorizontal: S.lg, paddingBottom: 140 }}
-        showsVerticalScrollIndicator={false}>
-        <Animated.View entering={FadeInDown.duration(500)} style={styles.top}>
+      {/* Pinned above the scrolling content. */}
+      <Animated.View entering={FadeInDown.duration(500)} style={[styles.top, { paddingTop: insets.top + S.lg }]}>
           <View style={styles.brand}>
             <Image source={require('@/assets/images/logo.png')} style={styles.logo} />
             <View>
@@ -54,8 +52,9 @@ export default function Home() {
               {docs.length} · {formatBytes(total)}
             </Txt>
           </Pressable>
-        </Animated.View>
+      </Animated.View>
 
+      <ScrollView contentContainerStyle={{ paddingHorizontal: S.lg, paddingBottom: 140 }} showsVerticalScrollIndicator={false}>
         <Animated.View entering={FadeInDown.delay(80).duration(500)}>
           <ScanHero />
         </Animated.View>
@@ -187,7 +186,7 @@ function ToolTile({ tool }: { tool: Tool }) {
 }
 
 const styles = StyleSheet.create({
-  top: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', marginBottom: S.xl },
+  top: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', paddingHorizontal: S.lg, paddingBottom: S.lg },
   brand: { flexDirection: 'row', alignItems: 'center', gap: S.md },
   privacy: { alignSelf: 'center', marginTop: S.xl, padding: S.sm },
   logo: { width: 44, height: 44, borderRadius: 12 },

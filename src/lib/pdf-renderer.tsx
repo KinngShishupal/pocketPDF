@@ -234,6 +234,8 @@ export function usePdfRenderer() {
     view: (
       <WebView
         ref={web}
+        // v14 wraps the WebView in a flex:1 container; hide that too, or it pushes the screen's layout down.
+        containerStyle={styles.hidden}
         style={styles.hidden}
         originWhitelist={['*']}
         source={{ html: HTML, baseUrl: 'https://cdnjs.cloudflare.com' }}

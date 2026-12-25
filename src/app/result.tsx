@@ -44,19 +44,20 @@ export default function Result() {
 
   return (
     <Screen glow={meta.colors[0]} glow2={meta.colors[1]}>
-      <ScrollView contentContainerStyle={{ paddingTop: insets.top + S.xxl, paddingHorizontal: S.lg, paddingBottom: insets.bottom + S.xl }}>
-        <View style={{ alignItems: 'center', gap: S.md }}>
-          <Animated.View entering={ZoomIn.springify().damping(12)}>
-            <LinearGradient colors={meta.colors} start={{ x: 0, y: 0 }} end={{ x: 1, y: 1 }} style={styles.check}>
-              <Ionicons name="checkmark" size={54} color="#fff" />
-            </LinearGradient>
-          </Animated.View>
-          <Animated.View entering={FadeInDown.delay(150)} style={{ alignItems: 'center', gap: 4 }}>
-            <Txt variant="h1">{count && Number(count) > 1 ? `${count} PDFs ready` : 'Your PDF is ready'}</Txt>
-            <Txt style={{ textAlign: 'center' }}>{note ?? 'Saved to your 1TapPDF library.'}</Txt>
-          </Animated.View>
-        </View>
+      {/* Pinned above the scrolling content. */}
+      <View style={[styles.head, { paddingTop: insets.top + S.xl }]}>
+        <Animated.View entering={ZoomIn.springify().damping(12)}>
+          <LinearGradient colors={meta.colors} start={{ x: 0, y: 0 }} end={{ x: 1, y: 1 }} style={styles.check}>
+            <Ionicons name="checkmark" size={46} color="#fff" />
+          </LinearGradient>
+        </Animated.View>
+        <Animated.View entering={FadeInDown.delay(150)} style={{ alignItems: 'center', gap: 4 }}>
+          <Txt variant="h1">{count && Number(count) > 1 ? `${count} PDFs ready` : 'Your PDF is ready'}</Txt>
+          <Txt style={{ textAlign: 'center' }}>{note ?? 'Saved to your 1TapPDF library.'}</Txt>
+        </Animated.View>
+      </View>
 
+      <ScrollView contentContainerStyle={{ paddingHorizontal: S.lg, paddingBottom: insets.bottom + S.xl }}>
         <Animated.View entering={FadeInDown.delay(250)} style={styles.docCard}>
           <DocThumb doc={doc} size={64} />
           <View style={{ flex: 1, gap: 4 }}>
@@ -132,10 +133,11 @@ export default function Result() {
 
 const styles = StyleSheet.create({
   center: { flex: 1, alignItems: 'center', justifyContent: 'center', gap: S.lg },
+  head: { alignItems: 'center', gap: S.md, paddingHorizontal: S.lg, paddingBottom: S.sm },
   check: {
-    width: 104,
-    height: 104,
-    borderRadius: 52,
+    width: 88,
+    height: 88,
+    borderRadius: 44,
     alignItems: 'center',
     justifyContent: 'center',
   },
