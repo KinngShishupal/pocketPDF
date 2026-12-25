@@ -1,13 +1,16 @@
 import Ionicons from '@expo/vector-icons/Ionicons';
 import { LinearGradient } from 'expo-linear-gradient';
 import { router, useLocalSearchParams } from 'expo-router';
+import { useEffect } from 'react';
 import { Pressable, ScrollView, StyleSheet, View } from 'react-native';
 import Animated, { FadeInDown, ZoomIn } from 'react-native-reanimated';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
+import { AdBanner } from '@/components/ad-banner';
 import { DocThumb } from '@/components/doc-row';
 import { GhostButton, PrimaryButton, Screen, Txt, tap } from '@/components/ui';
 import { C, R, S } from '@/constants/theme';
+import { recordTaskCompleted, showInterstitialThen } from '@/lib/ads';
 import { formatBytes } from '@/lib/fs';
 import { docUri, getDoc, useDocs } from '@/lib/library';
 import { previewFile, shareFile } from '@/lib/pickers';
@@ -18,6 +21,10 @@ export default function Result() {
   useDocs(); // re-render if the doc is renamed or removed
   const doc = getDoc(id);
   const insets = useSafeAreaInsets();
+
+  useEffect(() => {
+    if (id) recordTaskCompleted(id);
+  }, [id]);
 
   if (!doc) {
     return (
@@ -88,6 +95,8 @@ export default function Result() {
           <GhostButton label="Preview / Print" icon="eye-outline" onPress={() => previewFile(docUri(doc))} />
         </Animated.View>
 
+        <AdBanner style={{ marginTop: S.xl }} />
+
         <Animated.View entering={FadeInDown.delay(440)}>
           <Txt variant="overline" style={{ marginTop: S.xl, marginBottom: S.md }}>
             Keep going
@@ -115,7 +124,7 @@ export default function Result() {
           </View>
         </Animated.View>
 
-        <GhostButton label="Done" onPress={() => router.dismissAll()} style={{ marginTop: S.xl, backgroundColor: 'transparent' }} />
+        <GhostButton label="Done" onPress={() => showInterstitialThen(() => router.dismissAll())} style={{ marginTop: S.xl, backgroundColor: 'transparent' }} />
       </ScrollView>
     </Screen>
   );

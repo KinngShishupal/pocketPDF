@@ -4,6 +4,7 @@ import { FlatList, StyleSheet, TextInput, View } from 'react-native';
 import Animated, { FadeInDown } from 'react-native-reanimated';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
+import { AdBanner } from '@/components/ad-banner';
 import { BusyOverlay } from '@/components/busy-overlay';
 import { DocActions } from '@/components/doc-actions';
 import { DocRow } from '@/components/doc-row';
@@ -85,6 +86,7 @@ export default function Files() {
         keyExtractor={(d) => d.id}
         contentContainerStyle={{ padding: S.lg, gap: S.sm, paddingBottom: 140 }}
         keyboardDismissMode="on-drag"
+        ListHeaderComponent={list.length > 0 ? <AdBanner style={{ marginBottom: S.sm }} /> : undefined}
         renderItem={({ item, index }) => (
           <Animated.View entering={FadeInDown.delay(Math.min(index, 10) * 40)}>
             <DocRow doc={item} onPress={() => setActive(item)} onMore={() => setActive(item)} />

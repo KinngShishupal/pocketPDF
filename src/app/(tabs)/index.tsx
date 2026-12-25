@@ -1,7 +1,7 @@
 import Ionicons from '@expo/vector-icons/Ionicons';
 import { LinearGradient } from 'expo-linear-gradient';
 import { router } from 'expo-router';
-import { useEffect, useState } from 'react';
+import { useEffect, useState, useSyncExternalStore } from 'react';
 import { Image } from 'expo-image';
 import { Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 import Animated, {
@@ -14,10 +14,12 @@ import Animated, {
 } from 'react-native-reanimated';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
+import { AdBanner } from '@/components/ad-banner';
 import { DocActions } from '@/components/doc-actions';
 import { DocRow } from '@/components/doc-row';
 import { IconBadge, Screen, SectionLabel, Txt, tap } from '@/components/ui';
 import { Brand, C, R, S } from '@/constants/theme';
+import { isPrivacyOptionsRequired, showAdPrivacyOptions, subscribeAdsReady } from '@/lib/ads';
 import { formatBytes } from '@/lib/fs';
 import { useDocs, type DocEntry } from '@/lib/library';
 import { TOOLS, type Tool } from '@/lib/tools';
@@ -29,6 +31,7 @@ export default function Home() {
   const docs = useDocs();
   const [active, setActive] = useState<DocEntry | null>(null);
   const total = docs.reduce((n, d) => n + d.size, 0);
+  const privacyRequired = useSyncExternalStore(subscribeAdsReady, isPrivacyOptionsRequired, isPrivacyOptionsRequired);
 
   return (
     <Screen>
@@ -66,6 +69,8 @@ export default function Home() {
           ))}
         </View>
 
+        <AdBanner style={{ marginTop: S.xl }} />
+
         <SectionLabel
           right={
             docs.length > 0 && (
@@ -93,6 +98,12 @@ export default function Home() {
               </Animated.View>
             ))}
           </View>
+        )}
+
+        {privacyRequired && (
+          <Pressable hitSlop={8} onPress={showAdPrivacyOptions} style={styles.privacy}>
+            <Txt variant="caption">Ad privacy options</Txt>
+          </Pressable>
         )}
       </ScrollView>
       <DocActions doc={active} onClose={() => setActive(null)} />
@@ -178,6 +189,7 @@ function ToolTile({ tool }: { tool: Tool }) {
 const styles = StyleSheet.create({
   top: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', marginBottom: S.xl },
   brand: { flexDirection: 'row', alignItems: 'center', gap: S.md },
+  privacy: { alignSelf: 'center', marginTop: S.xl, padding: S.sm },
   logo: { width: 44, height: 44, borderRadius: 12 },
   wordmark: { color: C.text, fontSize: 22, fontWeight: '900', letterSpacing: -0.6 },
   stat: {

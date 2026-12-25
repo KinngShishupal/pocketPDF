@@ -5,6 +5,7 @@ import { useEffect } from 'react';
 import { GestureHandlerRootView } from 'react-native-gesture-handler';
 
 import { C } from '@/constants/theme';
+import { initAds } from '@/lib/ads';
 import { clearPicked } from '@/lib/pickers';
 
 SplashScreen.preventAutoHideAsync();
@@ -18,6 +19,7 @@ export default function RootLayout() {
   useEffect(() => {
     clearPicked();
     SplashScreen.hideAsync();
+    initAds();
   }, []);
 
   return (
